@@ -11,13 +11,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Message
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Icon
@@ -37,7 +36,7 @@ import com.callsafe.app.ui.theme.Sem
 private data class PermissionRow(val icon: ImageVector, val label: String)
 
 private val PERMISSIONS = listOf(
-    PermissionRow(Icons.Filled.Message, "문자 메시지 확인"),
+    PermissionRow(Icons.AutoMirrored.Filled.Message, "문자 메시지 확인"),
     PermissionRow(Icons.Filled.Image, "캡처 화면 자동 확인"),
     PermissionRow(Icons.Filled.Phone, "전화 수신 확인"),
 )

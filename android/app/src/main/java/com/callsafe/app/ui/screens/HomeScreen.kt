@@ -12,13 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PhoneForwarded
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.PhoneForwarded
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -176,7 +175,7 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.PhoneForwarded, contentDescription = null, tint = Brand.muted, modifier = Modifier.size(16.dp))
+                Icon(Icons.AutoMirrored.Filled.PhoneForwarded, contentDescription = null, tint = Brand.muted, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(8.dp))
                 Text("데모: 의심 전화 받아보기", style = CallSafeType.subcopy, color = Brand.muted, fontWeight = FontWeight.SemiBold)
             }

@@ -12,14 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Message
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -47,7 +46,7 @@ private data class OnboardingStep(
 
 private val STEPS = listOf(
     OnboardingStep(
-        icon = Icons.Filled.Message,
+        icon = Icons.AutoMirrored.Filled.Message,
         title = "문자 메시지를 읽을 수 있게 해주세요",
         why = "의심스러운 문자가 오면 즉시 확인해서 알려드려요. 문자 내용은 저장하거나 다른 곳으로 보내지 않아요.",
         assurance = "문자 내용은 암호화되어 안전하게 처리되고, 분석 후 즉시 삭제돼요.",
