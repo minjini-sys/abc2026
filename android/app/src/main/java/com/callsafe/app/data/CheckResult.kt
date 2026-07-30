@@ -7,6 +7,9 @@ data class CheckResult(
     val time: String,
     val type: Sem,
     val note: String,
+    // Populated for real backend responses; empty for the local demo fixtures below, which fall
+    // back to VerdictScreen's type-based preset evidence instead.
+    val evidence: List<Pair<String, String>> = emptyList(),
 )
 
 // Demo data standing in for the backend until it exists — same fixtures as

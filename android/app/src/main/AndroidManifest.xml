@@ -8,11 +8,12 @@
     <!-- 전화 수신 확인 (CallScreeningService) -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
-    <!-- 통화 녹음 (사용자 동의 시에만 트리거) -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- 통화 녹음 자체는 앱이 아니라 폰의 통화 녹음 기능이 함(안드로이드가 앱의 VOICE_CALL
+         오디오 접근을 막아둠) — 우리는 그 결과 파일을 읽을 권한만 필요, RECORD_AUDIO는 불필요 -->
 
-    <!-- 스크린샷 자동 확인 -->
+    <!-- 스크린샷 · 통화 녹음 파일 자동 확인 -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
@@ -61,9 +62,9 @@
             </intent-filter>
         </receiver>
 
-        <!-- 새 스크린샷을 감시하는 포그라운드 서비스 ("보호 중" 알림 유지) -->
+        <!-- 새 스크린샷·통화 녹음을 감시하는 포그라운드 서비스 ("보호 중" 알림 유지) -->
         <service
-            android:name=".detection.ScreenshotWatcherService"
+            android:name=".detection.ProtectionWatcherService"
             android:foregroundServiceType="dataSync"
             android:exported="false" />
 

@@ -14,7 +14,12 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.callsafe.app.MainActivity
+import com.callsafe.app.data.BackendApi
+import com.callsafe.app.data.CheckResult
 import com.callsafe.app.ui.theme.Sem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 private const val CHANNEL_ID = "callsafe_sms_warning"
 private const val CHANNEL_NAME = "문자 위험 알림"
@@ -22,10 +27,8 @@ private const val NOTIFICATION_ID = 1002
 
 /**
  * Fires for every incoming SMS once the user has granted RECEIVE_SMS/READ_SMS during
- * onboarding — no per-message action needed from them.
- *
- * TODO(backend): [classify] is a local keyword placeholder for POST /api/analyze-text
- * (entity extraction → 더치트/화이트리스트 대조 → RAG+LLM 판정). Swap it out once the backend lands.
+ * onboarding — no per-message action needed from them. Calls the backend's
+ * POST /api/analyze-text (RAG + 더치트/화이트리스트 판정) for each message.
  */
 class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -34,30 +37,31 @@ class SmsReceiver : BroadcastReceiver() {
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
         val sender = messages.firstOrNull()?.originatingAddress ?: return
         val body = messages.joinToString(separator = "") { it.messageBody ?: "" }
+        if (body.isBlank()) return
 
-        val (sem, note) = classify(body)
-        if (sem == null) return // nothing worth interrupting the user for
-
-        notifyResult(context, sender, sem, note)
-    }
-
-    private fun classify(body: String): Pair<Sem?, String> {
-        val riskWords = listOf("계좌", "인증번호", "택배", "미납", "체납", "링크", "http")
-        val hits = riskWords.count { body.contains(it) }
-        return when {
-            hits >= 2 -> Sem.Caution to "자주 쓰이는 사기 문구가 여러 개 포함되어 있어요."
-            else -> null to ""
+        // BroadcastReceivers can be torn down the moment onReceive() returns — goAsync() keeps
+        // this one alive until we explicitly call finish() after the network call completes.
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val result = BackendApi.analyzeText(body)
+                if (result.type != Sem.Safe) notifyResult(context, sender, result)
+            } catch (e: Exception) {
+                android.util.Log.w("SmsReceiver", "analyze-text 호출 실패: ${e.message}")
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 
-    private fun notifyResult(context: Context, sender: String, sem: Sem, note: String) {
+    private fun notifyResult(context: Context, sender: String, result: CheckResult) {
         ensureChannel(context)
 
         val contentIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(EXTRA_VERDICT_NUMBER, sender)
-            putExtra(EXTRA_VERDICT_NOTE, note)
-            putExtra(EXTRA_VERDICT_SEM, sem.name)
+            putExtra(EXTRA_VERDICT_NOTE, result.note)
+            putExtra(EXTRA_VERDICT_SEM, result.type.name)
         }
         val pendingIntent = PendingIntent.getActivity(
             context,
@@ -69,7 +73,7 @@ class SmsReceiver : BroadcastReceiver() {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle("이 문자, 확인이 필요할 수 있어요")
-            .setContentText("$sender · $note")
+            .setContentText("$sender · ${result.note}")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)

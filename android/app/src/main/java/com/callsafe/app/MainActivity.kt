@@ -16,7 +16,7 @@ import com.callsafe.app.detection.EXTRA_INCOMING_NUMBER
 import com.callsafe.app.detection.EXTRA_VERDICT_NOTE
 import com.callsafe.app.detection.EXTRA_VERDICT_NUMBER
 import com.callsafe.app.detection.EXTRA_VERDICT_SEM
-import com.callsafe.app.detection.ScreenshotWatcherService
+import com.callsafe.app.detection.ProtectionWatcherService
 import com.callsafe.app.nav.CallSafeApp
 import com.callsafe.app.nav.pendingExternalVerdict
 import com.callsafe.app.nav.pendingIncomingNumber
@@ -26,8 +26,13 @@ import com.callsafe.app.ui.theme.Sem
 private val RUNTIME_PERMISSIONS: Array<String> = buildList {
     add(Manifest.permission.RECEIVE_SMS)
     add(Manifest.permission.READ_SMS)
-    add(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE)
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        add(Manifest.permission.READ_MEDIA_IMAGES)
+        add(Manifest.permission.READ_MEDIA_AUDIO)
+        add(Manifest.permission.POST_NOTIFICATIONS)
+    } else {
+        add(Manifest.permission.READ_EXTERNAL_STORAGE)
+    }
 }.toTypedArray()
 
 class MainActivity : ComponentActivity() {
@@ -36,7 +41,7 @@ class MainActivity : ComponentActivity() {
     private val roleRequestLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
 
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        startScreenshotWatcherIfPermitted()
+        startProtectionWatcherIfPermitted()
     }
 
     private fun finishOnboarding() {
@@ -44,14 +49,14 @@ class MainActivity : ComponentActivity() {
         CallScreeningRole.requestIntent(this)?.let { roleRequestLauncher.launch(it) }
     }
 
-    private fun startScreenshotWatcherIfPermitted() {
+    private fun startProtectionWatcherIfPermitted() {
         val mediaPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Manifest.permission.READ_MEDIA_IMAGES
         } else {
             Manifest.permission.READ_EXTERNAL_STORAGE
         }
         if (ContextCompat.checkSelfPermission(this, mediaPermission) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            ContextCompat.startForegroundService(this, Intent(this, ScreenshotWatcherService::class.java))
+            ContextCompat.startForegroundService(this, Intent(this, ProtectionWatcherService::class.java))
         }
     }
 
@@ -62,7 +67,7 @@ class MainActivity : ComponentActivity() {
         // Set by CallSafeCallScreeningService when it launches this activity for a flagged call.
         intent?.getStringExtra(EXTRA_INCOMING_NUMBER)?.let { pendingIncomingNumber = it }
 
-        // Set by SmsReceiver / ScreenshotWatcherService — content was already auto-read, so we
+        // Set by SmsReceiver / ProtectionWatcherService — content was already auto-read, so we
         // skip straight to the verdict instead of the call-warning consent step.
         intent?.getStringExtra(EXTRA_VERDICT_NUMBER)?.let { number ->
             val sem = intent?.getStringExtra(EXTRA_VERDICT_SEM)?.let { runCatching { Sem.valueOf(it) }.getOrNull() } ?: Sem.Caution
@@ -71,7 +76,7 @@ class MainActivity : ComponentActivity() {
         }
 
         val startAtOnboarding = !OnboardingPrefs.isOnboarded(this)
-        if (!startAtOnboarding) startScreenshotWatcherIfPermitted()
+        if (!startAtOnboarding) startProtectionWatcherIfPermitted()
 
         setContent {
             CallSafeTheme {

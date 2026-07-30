@@ -66,6 +66,7 @@ fun VerdictScreen(
     onNotifyFamily: () -> Unit = {},
 ) {
     val preset = presetFor(result.type)
+    val evidence = result.evidence.ifEmpty { preset.evidence }
 
     Column(modifier = Modifier.fillMaxSize().background(Brand.warm)) {
         Row(
@@ -114,7 +115,7 @@ fun VerdictScreen(
                 Spacer(Modifier.size(12.dp))
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Brand.line))
                 Spacer(Modifier.size(12.dp))
-                preset.evidence.forEach { (k, v) ->
+                evidence.forEach { (k, v) ->
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
                         Box(Modifier.size(8.dp).background(result.type.dot, CircleShape))
                         Spacer(Modifier.size(8.dp))

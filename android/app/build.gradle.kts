@@ -14,6 +14,11 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+
+        // 10.0.2.2 is the Android emulator's alias for the host machine's localhost — fine for
+        // running the backend on the same dev box. Point this at a real deployed URL for a
+        // physical device or a production build.
+        buildConfigField("String", "BACKEND_BASE_URL", "\"http://10.0.2.2:4000\"")
     }
 
     buildTypes {
@@ -33,6 +38,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {
@@ -57,6 +63,9 @@ dependencies {
 
     // On-device OCR for the screenshot watcher — Korean-script model, nothing leaves the device.
     implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

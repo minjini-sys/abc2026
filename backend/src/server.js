@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import { checkNumberRouter } from "./routes/checkNumber.js";
 import { analyzeTextRouter } from "./routes/analyzeText.js";
+import { analyzeCallRouter } from "./routes/analyzeCall.js";
 import { warmUpRag } from "./lib/rag.js";
 
 const app = express();
@@ -12,6 +13,7 @@ app.use(express.json());
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/check-number", checkNumberRouter);
 app.use("/api/analyze-text", analyzeTextRouter);
+app.use("/api/analyze-call", analyzeCallRouter);
 
 const PORT = process.env.PORT ?? 4000;
 

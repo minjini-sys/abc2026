@@ -14,6 +14,12 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.callsafe.app.MainActivity
+import com.callsafe.app.data.BackendApi
+import com.callsafe.app.ui.theme.Sem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 private const val CHANNEL_ID = "callsafe_call_warning"
 private const val CHANNEL_NAME = "전화 위험 알림"
@@ -22,11 +28,12 @@ private const val NOTIFICATION_ID = 1001
 /**
  * Registered via ROLE_CALL_SCREENING (see [CallScreeningRole]); the OS invokes [onScreenCall]
  * the instant a call rings, before the user answers, with only the caller ID — never audio.
- *
- * TODO(backend): [isFlagged] is a local placeholder until POST /api/check-number exists
- * (더치트 blacklist + RAG-built official-number whitelist). Swap it out once the backend lands.
  */
 class CallSafeCallScreeningService : CallScreeningService() {
+
+    // Unstructured on purpose: onScreenCall() must return immediately after respondToCall(), and
+    // the backend check/notification can safely finish after that on their own.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onScreenCall(callDetails: Call.Details) {
         val number = callDetails.handle?.schemeSpecificPart.orEmpty()
@@ -34,15 +41,19 @@ class CallSafeCallScreeningService : CallScreeningService() {
         // CallSafe informs, it never decides for the user — the call always rings through.
         respondToCall(callDetails, CallResponse.Builder().build())
 
-        if (number.isNotBlank() && isFlagged(number)) {
-            notifyIncomingRisk(number)
+        if (number.isBlank()) return
+        scope.launch {
+            try {
+                val result = BackendApi.checkNumber(number)
+                if (result.type != Sem.Safe) notifyIncomingRisk(number, result.note)
+            } catch (e: Exception) {
+                // Backend unreachable — fail open (no warning) rather than crash the screening service.
+                android.util.Log.w("CallSafeScreening", "check-number 호출 실패: ${e.message}")
+            }
         }
     }
 
-    private fun isFlagged(number: String): Boolean =
-        number.filter { it.isDigit() } in setOf("0212345678", "01023456789")
-
-    private fun notifyIncomingRisk(number: String) {
+    private fun notifyIncomingRisk(number: String, note: String) {
         ensureChannel()
 
         val contentIntent = Intent(this, MainActivity::class.java).apply {
@@ -59,7 +70,7 @@ class CallSafeCallScreeningService : CallScreeningService() {
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle("이 번호, 확인이 필요할 수 있어요")
-            .setContentText(number)
+            .setContentText(note.ifBlank { number })
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setFullScreenIntent(pendingIntent, true)

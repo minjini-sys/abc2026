@@ -47,8 +47,12 @@ fun CallWarningScreen(
     var analyzing by remember { mutableStateOf(false) }
 
     if (analyzing) {
+        // 데모용 지연입니다. 실제로는 앱이 그 자리에서 녹음을 시작하지 못합니다(안드로이드가
+        // 앱의 VOICE_CALL 오디오 접근을 막아둠) — 대신 사용자가 폰 자체의 통화 녹음 기능을 켜고,
+        // 통화가 끝난 뒤 저장된 녹음 파일을 ProtectionWatcherService가 감지해서
+        // POST /api/analyze-call로 자동 분석합니다. 이 화면은 그 결과가 나온 뒤의 모습을 보여줍니다.
         LaunchedEffect(Unit) {
-            delay(1400) // stand-in for record → upload → STT → RAG/LLM analysis
+            delay(1400)
             onRecordAnalyzed()
         }
     }
@@ -100,7 +104,7 @@ fun CallWarningScreen(
                     Text("이 번호, 확인이 필요할 수 있어요", style = CallSafeType.emphasis, color = Sem.Caution.text)
                     Spacer(Modifier.size(6.dp))
                     Text(
-                        "보이스피싱으로 신고된 번호예요. 잠깐 확인 후 받는 게 좋을 것 같아요.",
+                        "보이스피싱으로 신고된 번호예요. 통화 중 녹음 기능을 켜두시면, 통화가 끝난 뒤 자동으로 확인해드릴게요.",
                         style = CallSafeType.subcopy,
                         color = Color(0xFF78350F),
                     )
@@ -120,12 +124,12 @@ fun CallWarningScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(color = Brand.teal, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(10.dp))
-                        Text("확인하고 있어요…", style = CallSafeType.emphasis, color = Brand.teal, fontWeight = FontWeight.Bold)
+                        Text("통화가 끝나면 자동으로 확인해드릴게요…", style = CallSafeType.emphasis, color = Brand.teal, fontWeight = FontWeight.Bold)
                     }
                 }
             } else {
                 CallSafeButton(
-                    label = "녹음해서 확인하기",
+                    label = "통화 녹음 켜고 계속하기",
                     icon = { Icon(Icons.Filled.Mic, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp)) },
                     onClick = { analyzing = true },
                 )
@@ -135,7 +139,7 @@ fun CallWarningScreen(
 
             Spacer(Modifier.size(12.dp))
             Text(
-                "녹음 내용은 분석 후 즉시 삭제돼요",
+                "녹음은 폰 자체 통화 녹음 기능을 사용해요. 녹음 파일은 분석 후 앱에 남기지 않아요.",
                 style = CallSafeType.caption,
                 color = Brand.muted,
                 modifier = Modifier.fillMaxWidth(),

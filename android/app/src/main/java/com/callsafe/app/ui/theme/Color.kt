@@ -21,5 +21,10 @@ object Brand {
 enum class Sem(val label: String, val bg: Color, val text: Color, val chip: Color, val dot: Color, val bar: Color) {
     Danger("위험", Color(0xFFFEF2F2), Color(0xFF991B1B), Color(0xFFFECACA), Color(0xFFEF4444), Color(0xFFF87171)),
     Caution("주의", Color(0xFFFFFBEB), Color(0xFF92400E), Color(0xFFFDE68A), Color(0xFFF59E0B), Color(0xFFFCD34D)),
-    Safe("안전", Color(0xFFECFDF5), Color(0xFF065F46), Color(0xFFA7F3D0), Color(0xFF10B981), Color(0xFF34D399)),
+    Safe("안전", Color(0xFFECFDF5), Color(0xFF065F46), Color(0xFFA7F3D0), Color(0xFF10B981), Color(0xFF34D399));
+
+    companion object {
+        /** Maps the backend's lowercase wire format ("danger"/"caution"/"safe") to this enum. */
+        fun fromWire(value: String): Sem = entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: Caution
+    }
 }
