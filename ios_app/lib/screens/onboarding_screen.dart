@@ -63,7 +63,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final step = _steps[_step];
 
     return Scaffold(
-      backgroundColor: Brand.warm,
+      backgroundColor: Brand.paper,
       body: SafeArea(
         child: Column(
           children: [
@@ -81,7 +81,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             height: 5,
                             width: i == _step ? 28 : 8,
                             decoration: BoxDecoration(
-                              color: i == _step ? Brand.teal : Brand.lineDark,
+                              color: i == _step ? Brand.ledger : Brand.lineDark,
                               borderRadius: BorderRadius.circular(3),
                             ),
                           ),
@@ -98,9 +98,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Container(
                 width: 108,
                 height: 108,
-                decoration: BoxDecoration(color: Brand.tealLight, borderRadius: BorderRadius.circular(30)),
+                decoration: BoxDecoration(color: Brand.ledgerLight, borderRadius: BorderRadius.circular(30)),
                 alignment: Alignment.center,
-                child: Icon(step.icon, size: 48, color: Brand.teal),
+                child: Icon(step.icon, size: 48, color: Brand.ledger),
               ),
             ),
             Expanded(
@@ -118,7 +118,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('왜 필요해요?', style: CallSafeType.caption.copyWith(color: Brand.teal, fontWeight: FontWeight.bold)),
+                          Text('왜 필요해요?', style: CallSafeType.caption.copyWith(color: Brand.ledger, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 8),
                           Text(step.why, style: CallSafeType.body),
                         ],
@@ -132,12 +132,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           width: 20,
                           height: 20,
                           margin: const EdgeInsets.only(top: 1),
-                          decoration: const BoxDecoration(color: Brand.teal, shape: BoxShape.circle),
+                          decoration: const BoxDecoration(color: Brand.ledger, shape: BoxShape.circle),
                           alignment: Alignment.center,
                           child: const Icon(Icons.check, color: Colors.white, size: 11),
                         ),
                         const SizedBox(width: 10),
-                        Expanded(child: Text(step.assurance, style: CallSafeType.subcopy.copyWith(color: Brand.mid))),
+                        Expanded(child: Text(step.assurance, style: CallSafeType.subcopy.copyWith(color: Brand.inkMid))),
                       ],
                     ),
                   ],
@@ -152,7 +152,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: 10),
                   TextButton(
                     onPressed: _next,
-                    child: Text('나중에 할게요', style: CallSafeType.body.copyWith(color: Brand.muted)),
+                    child: Text('나중에 할게요', style: CallSafeType.body.copyWith(color: Brand.inkMuted)),
                   ),
                 ],
               ),

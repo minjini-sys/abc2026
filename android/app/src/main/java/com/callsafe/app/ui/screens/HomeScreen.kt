@@ -53,7 +53,7 @@ fun HomeScreen(
         LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy년 M월 d일 EEEE", Locale.KOREAN))
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(Brand.warm)) {
+    Column(modifier = Modifier.fillMaxSize().background(Brand.paper)) {
         Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             // Header
             Row(
@@ -62,15 +62,15 @@ fun HomeScreen(
                 verticalAlignment = Alignment.Top,
             ) {
                 Column {
-                    Text(today, style = CallSafeType.caption, color = Brand.muted)
+                    Text(today, style = CallSafeType.caption, color = Brand.inkMuted)
                     Spacer(Modifier.size(2.dp))
-                    Text("안녕하세요, 박영수 님", style = CallSafeType.sectionHead, color = Brand.near)
+                    Text("안녕하세요, 박영수 님", style = CallSafeType.sectionHead, color = Brand.ink)
                 }
                 Box(
-                    modifier = Modifier.size(44.dp).background(Brand.tealLight, CircleShape),
+                    modifier = Modifier.size(44.dp).background(Brand.ledgerLight, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Filled.Shield, contentDescription = null, tint = Brand.teal, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Shield, contentDescription = null, tint = Brand.ledger, modifier = Modifier.size(20.dp))
                 }
             }
 
@@ -80,15 +80,15 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(Brush.linearGradient(listOf(Brand.teal, Brand.tealDark)))
+                    .background(Brush.linearGradient(listOf(Brand.ledger, Brand.ledgerDark)))
                     .padding(horizontal = 22.dp, vertical = 20.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        modifier = Modifier.size(20.dp).background(Color(0xFF2ADCC8), CircleShape),
+                        modifier = Modifier.size(20.dp).background(Color(0xFFDDECD1), CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Filled.Check, contentDescription = null, tint = Brand.tealDark, modifier = Modifier.size(11.dp))
+                        Icon(Icons.Filled.Check, contentDescription = null, tint = Brand.ledgerDark, modifier = Modifier.size(11.dp))
                     }
                     Spacer(Modifier.size(8.dp))
                     Text("보호 중", style = CallSafeType.caption, color = Color.White.copy(alpha = 0.7f), fontWeight = FontWeight.SemiBold)
@@ -114,9 +114,9 @@ fun HomeScreen(
                             .padding(vertical = 12.dp, horizontal = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(value, style = CallSafeType.sectionHead, color = Brand.teal)
+                        Text(value, style = CallSafeType.sectionHead, color = Brand.ledger)
                         Spacer(Modifier.size(4.dp))
-                        Text(sub, style = CallSafeType.caption, color = Brand.muted)
+                        Text(sub, style = CallSafeType.caption, color = Brand.inkMuted)
                     }
                 }
             }
@@ -135,13 +135,13 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("최근 확인 내역", style = CallSafeType.emphasis, color = Brand.near)
+                    Text("최근 확인 내역", style = CallSafeType.emphasis, color = Brand.ink)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.clickable { onNavigate(CallSafeRoute.HISTORY) },
                     ) {
-                        Text("전체 보기", style = CallSafeType.caption, color = Brand.teal, fontWeight = FontWeight.SemiBold)
-                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Brand.teal, modifier = Modifier.size(14.dp))
+                        Text("전체 보기", style = CallSafeType.caption, color = Brand.ledger, fontWeight = FontWeight.SemiBold)
+                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Brand.ledger, modifier = Modifier.size(14.dp))
                     }
                 }
                 DEMO_RECENT.forEachIndexed { i, r ->
@@ -153,8 +153,8 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(r.num, style = CallSafeType.body, color = Brand.near, fontWeight = FontWeight.Bold)
-                            Text("${r.time} · ${r.note}", style = CallSafeType.caption, color = Brand.muted)
+                            Text(r.num, style = CallSafeType.body, color = Brand.ink, fontWeight = FontWeight.Bold)
+                            Text("${r.time} · ${r.note}", style = CallSafeType.caption, color = Brand.inkMuted)
                         }
                         SemChip(r.type)
                     }
@@ -175,9 +175,9 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.AutoMirrored.Filled.PhoneForwarded, contentDescription = null, tint = Brand.muted, modifier = Modifier.size(16.dp))
+                Icon(Icons.AutoMirrored.Filled.PhoneForwarded, contentDescription = null, tint = Brand.inkMuted, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(8.dp))
-                Text("데모: 의심 전화 받아보기", style = CallSafeType.subcopy, color = Brand.muted, fontWeight = FontWeight.SemiBold)
+                Text("데모: 의심 전화 받아보기", style = CallSafeType.subcopy, color = Brand.inkMuted, fontWeight = FontWeight.SemiBold)
             }
             Spacer(Modifier.size(8.dp))
         }

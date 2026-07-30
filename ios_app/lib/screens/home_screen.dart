@@ -12,7 +12,7 @@ class HomeScreen extends StatelessWidget {
     final today = DateFormat('yyyy년 M월 d일 EEEE', 'ko_KR').format(DateTime.now());
 
     return Scaffold(
-      backgroundColor: Brand.warm,
+      backgroundColor: Brand.paper,
       body: SafeArea(
         child: Column(
           children: [
@@ -37,9 +37,9 @@ class HomeScreen extends StatelessWidget {
                         Container(
                           width: 44,
                           height: 44,
-                          decoration: const BoxDecoration(color: Brand.tealLight, shape: BoxShape.circle),
+                          decoration: const BoxDecoration(color: Brand.ledgerLight, shape: BoxShape.circle),
                           alignment: Alignment.center,
-                          child: const Icon(Icons.shield_outlined, color: Brand.teal, size: 20),
+                          child: const Icon(Icons.shield_outlined, color: Brand.ledger, size: 20),
                         ),
                       ],
                     ),
@@ -53,7 +53,7 @@ class HomeScreen extends StatelessWidget {
                         gradient: const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Brand.teal, Brand.tealDark],
+                          colors: [Brand.ledger, Brand.ledgerDark],
                         ),
                       ),
                       child: Column(
@@ -66,7 +66,7 @@ class HomeScreen extends StatelessWidget {
                                 height: 20,
                                 decoration: const BoxDecoration(color: Color(0xFF2ADCC8), shape: BoxShape.circle),
                                 alignment: Alignment.center,
-                                child: const Icon(Icons.check, color: Brand.tealDark, size: 11),
+                                child: const Icon(Icons.check, color: Brand.ledgerDark, size: 11),
                               ),
                               const SizedBox(width: 8),
                               Text('보호 중', style: CallSafeType.caption.copyWith(color: Colors.white.withValues(alpha: 0.7), fontWeight: FontWeight.w600)),
@@ -93,7 +93,7 @@ class HomeScreen extends StatelessWidget {
                               decoration: BoxDecoration(color: Brand.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: Brand.line)),
                               child: Column(
                                 children: [
-                                  Text(value, style: CallSafeType.sectionHead.copyWith(color: Brand.teal, fontSize: 22)),
+                                  Text(value, style: CallSafeType.sectionHead.copyWith(color: Brand.ledger, fontSize: 22)),
                                   const SizedBox(height: 4),
                                   Text(sub, style: CallSafeType.caption, textAlign: TextAlign.center),
                                 ],
@@ -118,7 +118,7 @@ class HomeScreen extends StatelessWidget {
                                 const Text('최근 확인 내역', style: CallSafeType.emphasis),
                                 TextButton(
                                   onPressed: () => Navigator.of(context).pushReplacementNamed('/history'),
-                                  child: Text('전체 보기', style: CallSafeType.caption.copyWith(color: Brand.teal, fontWeight: FontWeight.w600)),
+                                  child: Text('전체 보기', style: CallSafeType.caption.copyWith(color: Brand.ledger, fontWeight: FontWeight.w600)),
                                 ),
                               ],
                             ),

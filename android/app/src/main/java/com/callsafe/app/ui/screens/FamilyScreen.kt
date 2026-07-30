@@ -43,11 +43,11 @@ fun FamilyScreen(onNavigate: (String) -> Unit) {
     var immediate by remember { mutableStateOf(true) }
     var weekly by remember { mutableStateOf(true) }
 
-    Column(modifier = Modifier.fillMaxSize().background(Brand.warm)) {
+    Column(modifier = Modifier.fillMaxSize().background(Brand.paper)) {
         Column(modifier = Modifier.weight(1f)) {
             Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
-                Text("가족 보호", style = CallSafeType.screenTitle, color = Brand.near)
-                Text("가족과 함께 더 안전하게 지켜요", style = CallSafeType.body, color = Brand.muted)
+                Text("가족 보호", style = CallSafeType.screenTitle, color = Brand.ink)
+                Text("가족과 함께 더 안전하게 지켜요", style = CallSafeType.body, color = Brand.inkMuted)
             }
 
             Column(modifier = Modifier.padding(horizontal = 24.dp)) {
@@ -60,31 +60,31 @@ fun FamilyScreen(onNavigate: (String) -> Unit) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Brand.tealLight, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                            .background(Brand.ledgerLight, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
                             .padding(horizontal = 18.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Brand.teal, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Brand.ledger, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.size(6.dp))
-                        Text("연결된 보호자 · 1명", style = CallSafeType.caption, color = Brand.teal, fontWeight = FontWeight.Bold)
+                        Text("연결된 보호자 · 1명", style = CallSafeType.caption, color = Brand.ledger, fontWeight = FontWeight.Bold)
                     }
                     Row(modifier = Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
-                            modifier = Modifier.size(52.dp).background(Color(0xFFFEF3C7), CircleShape),
+                            modifier = Modifier.size(52.dp).background(Color(0xFFF0E4D2), CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text("👩", fontSize = 24.sp)
                         }
                         Spacer(Modifier.size(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("딸 · 김민지", style = CallSafeType.emphasis, color = Brand.near)
+                            Text("딸 · 김민지", style = CallSafeType.emphasis, color = Brand.ink)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(7.dp).background(Sem.Safe.dot, CircleShape))
                                 Spacer(Modifier.size(6.dp))
-                                Text("카카오톡으로 알림 받는 중", style = CallSafeType.caption, color = Brand.muted)
+                                Text("카카오톡으로 알림 받는 중", style = CallSafeType.caption, color = Brand.inkMuted)
                             }
                         }
-                        Text("설정", style = CallSafeType.subcopy, color = Brand.teal, fontWeight = FontWeight.SemiBold)
+                        Text("설정", style = CallSafeType.subcopy, color = Brand.ledger, fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -94,14 +94,14 @@ fun FamilyScreen(onNavigate: (String) -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(58.dp)
-                        .background(Brand.tealLight, RoundedCornerShape(16.dp))
+                        .background(Brand.ledgerLight, RoundedCornerShape(16.dp))
                         .clickable { },
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, tint = Brand.teal, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Add, contentDescription = null, tint = Brand.ledger, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.size(8.dp))
-                    Text("보호자 추가하기", style = CallSafeType.emphasis, color = Brand.teal)
+                    Text("보호자 추가하기", style = CallSafeType.emphasis, color = Brand.ledger)
                 }
 
                 Spacer(Modifier.size(12.dp))
@@ -111,7 +111,7 @@ fun FamilyScreen(onNavigate: (String) -> Unit) {
                     Text(
                         "알림 설정",
                         style = CallSafeType.emphasis,
-                        color = Brand.near,
+                        color = Brand.ink,
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 13.dp),
                     )
                     Box(Modifier.fillMaxWidth().height(1.dp).background(Brand.line))
@@ -125,10 +125,10 @@ fun FamilyScreen(onNavigate: (String) -> Unit) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Brand.tealLight, RoundedCornerShape(14.dp))
+                        .background(Brand.ledgerLight, RoundedCornerShape(14.dp))
                         .padding(horizontal = 18.dp, vertical = 14.dp),
                 ) {
-                    Text("보호자가 알림을 받으면 같이 상황을 확인하고 도움을 줄 수 있어요.", style = CallSafeType.subcopy, color = Brand.teal)
+                    Text("보호자가 알림을 받으면 같이 상황을 확인하고 도움을 줄 수 있어요.", style = CallSafeType.subcopy, color = Brand.ledger)
                 }
             }
         }
@@ -143,13 +143,13 @@ private fun ToggleRow(label: String, sub: String, checked: Boolean, onCheckedCha
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(label, style = CallSafeType.body, color = Brand.near, fontWeight = FontWeight.SemiBold)
-            Text(sub, style = CallSafeType.caption, color = Brand.muted)
+            Text(label, style = CallSafeType.body, color = Brand.ink, fontWeight = FontWeight.SemiBold)
+            Text(sub, style = CallSafeType.caption, color = Brand.inkMuted)
         }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = Brand.teal, uncheckedTrackColor = Brand.lineDark),
+            colors = SwitchDefaults.colors(checkedTrackColor = Brand.ledger, uncheckedTrackColor = Brand.lineDark),
         )
     }
 }

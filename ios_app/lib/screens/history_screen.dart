@@ -19,7 +19,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final filters = <(Sem?, String)>[(null, '전체'), (Sem.danger, '위험'), (Sem.caution, '주의'), (Sem.safe, '안전')];
 
     return Scaffold(
-      backgroundColor: Brand.warm,
+      backgroundColor: Brand.paper,
       body: SafeArea(
         child: Column(
           children: [
@@ -38,11 +38,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         label: Text(label),
                         selected: _filter == sem,
                         onSelected: (_) => setState(() => _filter = sem),
-                        selectedColor: Brand.teal,
+                        selectedColor: Brand.ledger,
                         backgroundColor: Brand.card,
-                        side: BorderSide(color: _filter == sem ? Brand.teal : Brand.line),
+                        side: BorderSide(color: _filter == sem ? Brand.ledger : Brand.line),
                         labelStyle: CallSafeType.subcopy.copyWith(
-                          color: _filter == sem ? Colors.white : Brand.muted,
+                          color: _filter == sem ? Colors.white : Brand.inkMuted,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -85,7 +85,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       SemChip(r.type),
                                     ],
                                   ),
-                                  Text(r.note, style: CallSafeType.subcopy.copyWith(color: Brand.mid)),
+                                  Text(r.note, style: CallSafeType.subcopy.copyWith(color: Brand.inkMid)),
                                   Text(r.time, style: CallSafeType.caption),
                                 ],
                               ),

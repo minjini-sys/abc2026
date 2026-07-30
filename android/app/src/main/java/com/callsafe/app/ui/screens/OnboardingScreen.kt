@@ -78,7 +78,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brand.warm),
+            .background(Brand.paper),
     ) {
         // Step indicator
         Row(
@@ -91,12 +91,12 @@ fun OnboardingScreen(onDone: () -> Unit) {
                         Modifier
                             .height(5.dp)
                             .width(if (i == step) 28.dp else 8.dp)
-                            .background(if (i == step) Brand.teal else Brand.lineDark, RoundedCornerShape(3.dp)),
+                            .background(if (i == step) Brand.ledger else Brand.lineDark, RoundedCornerShape(3.dp)),
                     )
                 }
             }
             Spacer(Modifier.size(8.dp))
-            Text("${step + 1} / ${STEPS.size}단계", style = CallSafeType.caption, color = Brand.muted)
+            Text("${step + 1} / ${STEPS.size}단계", style = CallSafeType.caption, color = Brand.inkMuted)
         }
 
         // Icon
@@ -105,15 +105,15 @@ fun OnboardingScreen(onDone: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Box(
-                modifier = Modifier.size(108.dp).background(Brand.tealLight, RoundedCornerShape(30.dp)),
+                modifier = Modifier.size(108.dp).background(Brand.ledgerLight, RoundedCornerShape(30.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(current.icon, contentDescription = null, tint = Brand.teal, modifier = Modifier.size(48.dp))
+                Icon(current.icon, contentDescription = null, tint = Brand.ledger, modifier = Modifier.size(48.dp))
             }
         }
 
         Column(modifier = Modifier.weight(1f).padding(horizontal = 24.dp)) {
-            Text(current.title, style = CallSafeType.screenTitle, color = Brand.near)
+            Text(current.title, style = CallSafeType.screenTitle, color = Brand.ink)
             Spacer(Modifier.size(18.dp))
 
             Column(
@@ -122,22 +122,22 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     .background(Brand.card, RoundedCornerShape(18.dp))
                     .padding(horizontal = 20.dp, vertical = 18.dp),
             ) {
-                Text("왜 필요해요?", style = CallSafeType.caption, color = Brand.teal, fontWeight = FontWeight.Bold)
+                Text("왜 필요해요?", style = CallSafeType.caption, color = Brand.ledger, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.size(8.dp))
-                Text(current.why, style = CallSafeType.body, color = Brand.near)
+                Text(current.why, style = CallSafeType.body, color = Brand.ink)
             }
 
             Spacer(Modifier.size(14.dp))
 
             Row(verticalAlignment = Alignment.Top) {
                 Box(
-                    modifier = Modifier.size(20.dp).background(Brand.teal, CircleShape),
+                    modifier = Modifier.size(20.dp).background(Brand.ledger, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(11.dp))
                 }
                 Spacer(Modifier.size(10.dp))
-                Text(current.assurance, style = CallSafeType.subcopy, color = Brand.mid, modifier = Modifier.weight(1f))
+                Text(current.assurance, style = CallSafeType.subcopy, color = Brand.inkMid, modifier = Modifier.weight(1f))
             }
         }
 
@@ -154,7 +154,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     .clickable(onClick = ::next),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("나중에 할게요", style = CallSafeType.body, color = Brand.muted)
+                Text("나중에 할게요", style = CallSafeType.body, color = Brand.inkMuted)
             }
         }
     }

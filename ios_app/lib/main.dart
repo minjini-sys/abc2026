@@ -27,8 +27,8 @@ class CallSafeApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: Brand.warm,
-        colorScheme: ColorScheme.fromSeed(seedColor: Brand.teal, primary: Brand.teal),
+        scaffoldBackgroundColor: Brand.paper,
+        colorScheme: ColorScheme.fromSeed(seedColor: Brand.ledger, primary: Brand.ledger),
         textTheme: const TextTheme(bodyMedium: CallSafeType.body),
       ),
       initialRoute: '/',
@@ -67,12 +67,12 @@ class _RootRedirect extends StatelessWidget {
       future: OnboardingPrefs.isOnboarded(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return const Scaffold(backgroundColor: Brand.warm, body: SizedBox.shrink());
+          return const Scaffold(backgroundColor: Brand.paper, body: SizedBox.shrink());
         }
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Navigator.of(context).pushReplacementNamed(snapshot.data! ? '/home' : '/onboarding');
         });
-        return const Scaffold(backgroundColor: Brand.warm, body: SizedBox.shrink());
+        return const Scaffold(backgroundColor: Brand.paper, body: SizedBox.shrink());
       },
     );
   }

@@ -43,13 +43,13 @@ private val PERMISSIONS = listOf(
 
 @Composable
 fun SettingsScreen(onNavigate: (String) -> Unit, onReplayOnboarding: () -> Unit) {
-    Column(modifier = Modifier.fillMaxSize().background(Brand.warm)) {
+    Column(modifier = Modifier.fillMaxSize().background(Brand.paper)) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("설정", style = CallSafeType.screenTitle, color = Brand.near, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 14.dp))
+            Text("설정", style = CallSafeType.screenTitle, color = Brand.ink, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 14.dp))
 
             Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                 Column(modifier = Modifier.fillMaxWidth().background(Brand.card, RoundedCornerShape(18.dp))) {
-                    Text("허용된 권한", style = CallSafeType.emphasis, color = Brand.near, modifier = Modifier.padding(horizontal = 18.dp, vertical = 13.dp))
+                    Text("허용된 권한", style = CallSafeType.emphasis, color = Brand.ink, modifier = Modifier.padding(horizontal = 18.dp, vertical = 13.dp))
                     Box(Modifier.fillMaxWidth().height(1.dp).background(Brand.line))
                     PERMISSIONS.forEachIndexed { i, p ->
                         Row(
@@ -57,13 +57,13 @@ fun SettingsScreen(onNavigate: (String) -> Unit, onReplayOnboarding: () -> Unit)
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(
-                                modifier = Modifier.size(36.dp).background(Brand.tealLight, RoundedCornerShape(10.dp)),
+                                modifier = Modifier.size(36.dp).background(Brand.ledgerLight, RoundedCornerShape(10.dp)),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(p.icon, contentDescription = null, tint = Brand.teal, modifier = Modifier.size(18.dp))
+                                Icon(p.icon, contentDescription = null, tint = Brand.ledger, modifier = Modifier.size(18.dp))
                             }
                             Spacer(Modifier.size(12.dp))
-                            Text(p.label, style = CallSafeType.body, color = Brand.near, modifier = Modifier.weight(1f))
+                            Text(p.label, style = CallSafeType.body, color = Brand.ink, modifier = Modifier.weight(1f))
                             Text("허용됨", style = CallSafeType.caption, color = Sem.Safe.text, fontWeight = FontWeight.Bold)
                         }
                         if (i < PERMISSIONS.lastIndex) Box(Modifier.fillMaxWidth().height(1.dp).background(Brand.line))
@@ -80,7 +80,7 @@ fun SettingsScreen(onNavigate: (String) -> Unit, onReplayOnboarding: () -> Unit)
                         .padding(horizontal = 18.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("권한 설명 다시 보기", style = CallSafeType.body, color = Brand.near, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text("권한 설명 다시 보기", style = CallSafeType.body, color = Brand.ink, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Brand.lineDark)
                 }
             }
@@ -89,14 +89,14 @@ fun SettingsScreen(onNavigate: (String) -> Unit, onReplayOnboarding: () -> Unit)
 
             Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
-                    modifier = Modifier.size(44.dp).background(Brand.tealLight, CircleShape),
+                    modifier = Modifier.size(44.dp).background(Brand.ledgerLight, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Filled.Shield, contentDescription = null, tint = Brand.teal, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Shield, contentDescription = null, tint = Brand.ledger, modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.size(8.dp))
-                Text("콜세이프", style = CallSafeType.emphasis, color = Brand.near)
-                Text("v0.1.0 · 한신대 ABC 해커톤 2026", style = CallSafeType.caption, color = Brand.muted)
+                Text("콜세이프", style = CallSafeType.emphasis, color = Brand.ink)
+                Text("v0.1.0 · 한신대 ABC 해커톤 2026", style = CallSafeType.caption, color = Brand.inkMuted)
             }
         }
         BottomNavBar(currentRoute = CallSafeRoute.SETTINGS, onNavigate = onNavigate)

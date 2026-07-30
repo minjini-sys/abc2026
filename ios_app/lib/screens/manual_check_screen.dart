@@ -52,9 +52,9 @@ class _ManualCheckScreenState extends State<ManualCheckScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Brand.warm,
+      backgroundColor: Brand.paper,
       appBar: AppBar(
-        backgroundColor: Brand.warm,
+        backgroundColor: Brand.paper,
         elevation: 0,
         title: const Text('직접 확인하기', style: CallSafeType.emphasis),
       ),
@@ -85,7 +85,7 @@ class _ManualCheckScreenState extends State<ManualCheckScreen> {
               const SizedBox(height: 12),
             ],
             _loading
-                ? const Center(child: CircularProgressIndicator(color: Brand.teal))
+                ? const Center(child: CircularProgressIndicator(color: Brand.ledger))
                 : CallSafeButton(label: '확인하기', icon: Icons.search, onTap: _submit),
           ],
         ),

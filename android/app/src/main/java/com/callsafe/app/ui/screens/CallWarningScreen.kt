@@ -60,7 +60,7 @@ fun CallWarningScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.linearGradient(listOf(Color(0xFF0B2336), Color(0xFF0E3A55)))),
+            .background(Brush.linearGradient(listOf(Color(0xFF17130F), Color(0xFF2B2115)))),
     ) {
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 36.dp),
@@ -118,13 +118,13 @@ fun CallWarningScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(60.dp)
-                        .background(Brand.tealLight, RoundedCornerShape(16.dp)),
+                        .background(Brand.ledgerLight, RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(color = Brand.teal, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+                        CircularProgressIndicator(color = Brand.ledger, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(10.dp))
-                        Text("통화가 끝나면 자동으로 확인해드릴게요…", style = CallSafeType.emphasis, color = Brand.teal, fontWeight = FontWeight.Bold)
+                        Text("통화가 끝나면 자동으로 확인해드릴게요…", style = CallSafeType.emphasis, color = Brand.ledger, fontWeight = FontWeight.Bold)
                     }
                 }
             } else {
@@ -141,7 +141,7 @@ fun CallWarningScreen(
             Text(
                 "녹음은 폰 자체 통화 녹음 기능을 사용해요. 녹음 파일은 분석 후 앱에 남기지 않아요.",
                 style = CallSafeType.caption,
-                color = Brand.muted,
+                color = Brand.inkMuted,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )

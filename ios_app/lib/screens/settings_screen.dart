@@ -14,7 +14,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Brand.warm,
+      backgroundColor: Brand.paper,
       body: SafeArea(
         child: Column(
           children: [
@@ -42,9 +42,9 @@ class SettingsScreen extends StatelessWidget {
                                 Container(
                                   width: 36,
                                   height: 36,
-                                  decoration: BoxDecoration(color: Brand.tealLight, borderRadius: BorderRadius.circular(10)),
+                                  decoration: BoxDecoration(color: Brand.ledgerLight, borderRadius: BorderRadius.circular(10)),
                                   alignment: Alignment.center,
-                                  child: Icon(icon, size: 18, color: Brand.teal),
+                                  child: Icon(icon, size: 18, color: Brand.ledger),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(child: Text(label, style: CallSafeType.body)),
@@ -67,7 +67,7 @@ class SettingsScreen extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                         child: Row(
                           children: const [
-                            Expanded(child: Text('권한 설명 다시 보기', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Brand.near))),
+                            Expanded(child: Text('권한 설명 다시 보기', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Brand.ink))),
                             Icon(Icons.chevron_right, color: Brand.lineDark),
                           ],
                         ),
@@ -80,9 +80,9 @@ class SettingsScreen extends StatelessWidget {
                       Container(
                         width: 44,
                         height: 44,
-                        decoration: const BoxDecoration(color: Brand.tealLight, shape: BoxShape.circle),
+                        decoration: const BoxDecoration(color: Brand.ledgerLight, shape: BoxShape.circle),
                         alignment: Alignment.center,
-                        child: const Icon(Icons.shield_outlined, color: Brand.teal, size: 20),
+                        child: const Icon(Icons.shield_outlined, color: Brand.ledger, size: 20),
                       ),
                       const SizedBox(height: 8),
                       const Text('콜세이프', style: CallSafeType.emphasis),

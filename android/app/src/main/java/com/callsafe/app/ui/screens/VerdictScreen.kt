@@ -14,45 +14,36 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.callsafe.app.data.CheckResult
 import com.callsafe.app.ui.components.ButtonVariant
 import com.callsafe.app.ui.components.CallSafeButton
+import com.callsafe.app.ui.components.VerdictStamp
 import com.callsafe.app.ui.theme.Brand
 import com.callsafe.app.ui.theme.CallSafeType
 import com.callsafe.app.ui.theme.Sem
 
-private data class VerdictPreset(val icon: ImageVector, val iconBg: Color, val headline: String, val evidence: List<Pair<String, String>>)
+private data class VerdictPreset(val headline: String, val evidence: List<Pair<String, String>>)
 
 private fun presetFor(sem: Sem): VerdictPreset = when (sem) {
     Sem.Danger -> VerdictPreset(
-        icon = Icons.Filled.Error,
-        iconBg = Color(0xFFFEE2E2),
         headline = "위험한 번호예요",
         evidence = listOf("최근 30일 신고 건수" to "48건", "신고 유형" to "기관 사칭"),
     )
     Sem.Caution -> VerdictPreset(
-        icon = Icons.Filled.Warning,
-        iconBg = Color(0xFFFEF3C7),
         headline = "아직 확인 중이에요",
         evidence = listOf("신고 이력" to "없음", "공식기관 목록 일치" to "일치하는 곳 없음"),
     )
     Sem.Safe -> VerdictPreset(
-        icon = Icons.Filled.CheckCircle,
-        iconBg = Color(0xFFD1FAE5),
         headline = "안전한 번호예요",
         evidence = listOf("공식기관 목록" to "일치함", "신고 이력" to "없음"),
     )
@@ -68,7 +59,7 @@ fun VerdictScreen(
     val preset = presetFor(result.type)
     val evidence = result.evidence.ifEmpty { preset.evidence }
 
-    Column(modifier = Modifier.fillMaxSize().background(Brand.warm)) {
+    Column(modifier = Modifier.fillMaxSize().background(Brand.paper)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -80,10 +71,10 @@ fun VerdictScreen(
                     .clickable(onClick = onClose),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.Close, contentDescription = "닫기", tint = Brand.mid, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Close, contentDescription = "닫기", tint = Brand.inkMid, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.size(10.dp))
-            Text("확인 결과", style = CallSafeType.emphasis, color = Brand.near)
+            Text("확인 결과", style = CallSafeType.emphasis, color = Brand.ink)
         }
 
         Column(modifier = Modifier.weight(1f).padding(horizontal = 24.dp)) {
@@ -91,16 +82,11 @@ fun VerdictScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(result.type.bg, RoundedCornerShape(20.dp))
-                    .padding(vertical = 26.dp, horizontal = 20.dp),
+                    .padding(vertical = 28.dp, horizontal = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(
-                    modifier = Modifier.size(80.dp).background(preset.iconBg, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(preset.icon, contentDescription = null, tint = result.type.text, modifier = Modifier.size(44.dp))
-                }
-                Spacer(Modifier.size(12.dp))
+                VerdictStamp(type = result.type)
+                Spacer(Modifier.size(14.dp))
                 Text(preset.headline, style = CallSafeType.screenTitle, color = result.type.text)
                 Spacer(Modifier.size(6.dp))
                 Text(result.num, style = CallSafeType.subcopy, color = result.type.text, fontWeight = FontWeight.SemiBold)
@@ -109,9 +95,9 @@ fun VerdictScreen(
             Spacer(Modifier.size(14.dp))
 
             com.callsafe.app.ui.components.Card {
-                Text("콜세이프가 확인한 내용", style = CallSafeType.caption, color = Brand.teal, fontWeight = FontWeight.Bold)
+                Text("콜세이프가 확인한 내용", style = CallSafeType.caption, color = Brand.ledger, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.size(10.dp))
-                Text(result.note, style = CallSafeType.body, color = Brand.near)
+                Text(result.note, style = CallSafeType.body, color = Brand.ink)
                 Spacer(Modifier.size(12.dp))
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Brand.line))
                 Spacer(Modifier.size(12.dp))
@@ -119,8 +105,8 @@ fun VerdictScreen(
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
                         Box(Modifier.size(8.dp).background(result.type.dot, CircleShape))
                         Spacer(Modifier.size(8.dp))
-                        Text("$k: ", style = CallSafeType.subcopy, color = Brand.near)
-                        Text(v, style = CallSafeType.subcopy, color = Brand.near, fontWeight = FontWeight.Bold)
+                        Text("$k: ", style = CallSafeType.subcopy, color = Brand.ink)
+                        Text(v, style = CallSafeType.subcopy, color = Brand.ink, fontWeight = FontWeight.Bold)
                     }
                 }
             }

@@ -20,8 +20,8 @@ class CallSafeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color bg, Color fg, Color? border) = switch (variant) {
-      ButtonVariant.primary => (Brand.teal, Colors.white, null),
-      ButtonVariant.secondary => (Brand.card, Brand.near, Brand.line),
+      ButtonVariant.primary => (Brand.ledger, Colors.white, null),
+      ButtonVariant.secondary => (Brand.card, Brand.ink, Brand.line),
       ButtonVariant.danger => (Sem.danger.text, Colors.white, null),
     };
     return Material(
@@ -127,12 +127,12 @@ class BottomNavBar extends StatelessWidget {
                     },
                     child: Column(
                       children: [
-                        Icon(tab.icon, size: 22, color: tab.route == currentRoute ? Brand.teal : Brand.muted),
+                        Icon(tab.icon, size: 22, color: tab.route == currentRoute ? Brand.ledger : Brand.inkMuted),
                         const SizedBox(height: 3),
                         Text(
                           tab.label,
                           style: CallSafeType.caption.copyWith(
-                            color: tab.route == currentRoute ? Brand.teal : Brand.muted,
+                            color: tab.route == currentRoute ? Brand.ledger : Brand.inkMuted,
                             fontWeight: tab.route == currentRoute ? FontWeight.bold : FontWeight.normal,
                           ),
                         ),

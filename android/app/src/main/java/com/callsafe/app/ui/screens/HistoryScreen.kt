@@ -43,20 +43,20 @@ fun HistoryScreen(onNavigate: (String) -> Unit, onOpenVerdict: (CheckResult) -> 
     val visible = if (filter == null) DEMO_HISTORY else DEMO_HISTORY.filter { it.type == filter }
     val filters = listOf(null to "전체", Sem.Danger to "위험", Sem.Caution to "주의", Sem.Safe to "안전")
 
-    Column(modifier = Modifier.fillMaxSize().background(Brand.warm)) {
+    Column(modifier = Modifier.fillMaxSize().background(Brand.paper)) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("확인 기록", style = CallSafeType.screenTitle, color = Brand.near, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 10.dp))
+            Text("확인 기록", style = CallSafeType.screenTitle, color = Brand.ink, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 10.dp))
 
             Row(modifier = Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 filters.forEach { (sem, label) ->
                     val on = filter == sem
                     Row(
                         modifier = Modifier
-                            .background(if (on) Brand.teal else Brand.card, RoundedCornerShape(100.dp))
+                            .background(if (on) Brand.ledger else Brand.card, RoundedCornerShape(100.dp))
                             .clickable { filter = sem }
                             .padding(horizontal = 16.dp, vertical = 7.dp),
                     ) {
-                        Text(label, style = CallSafeType.subcopy, color = if (on) Color.White else Brand.muted, fontWeight = FontWeight.Bold)
+                        Text(label, style = CallSafeType.subcopy, color = if (on) Color.White else Brand.inkMuted, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -88,12 +88,12 @@ private fun HistoryRow(r: CheckResult, onClick: () -> Unit) {
         Spacer(Modifier.size(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(r.num, style = CallSafeType.body, color = Brand.near, fontWeight = FontWeight.Bold)
+                Text(r.num, style = CallSafeType.body, color = Brand.ink, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.size(8.dp))
                 SemChip(r.type)
             }
-            Text(r.note, style = CallSafeType.subcopy, color = Brand.mid)
-            Text(r.time, style = CallSafeType.caption, color = Brand.muted)
+            Text(r.note, style = CallSafeType.subcopy, color = Brand.inkMid)
+            Text(r.time, style = CallSafeType.caption, color = Brand.inkMuted)
         }
         Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Brand.lineDark)
     }

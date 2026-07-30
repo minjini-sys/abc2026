@@ -34,7 +34,7 @@ import com.callsafe.app.ui.theme.Brand
 import com.callsafe.app.ui.theme.CallSafeType
 import com.callsafe.app.ui.theme.Sem
 
-enum class ButtonVariant { Primary, Secondary, Danger }
+enum class ButtonVariant { Primary, Seal, Secondary, Danger }
 
 @Composable
 fun CallSafeButton(
@@ -45,8 +45,9 @@ fun CallSafeButton(
     onClick: () -> Unit = {},
 ) {
     val (bg, fg, borderColor) = when (variant) {
-        ButtonVariant.Primary -> Triple(Brand.teal, Color.White, null)
-        ButtonVariant.Secondary -> Triple(Brand.card, Brand.near, Brand.line)
+        ButtonVariant.Primary -> Triple(Brand.ledger, Color.White, null)
+        ButtonVariant.Seal -> Triple(Brand.seal, Color.White, null)
+        ButtonVariant.Secondary -> Triple(Brand.card, Brand.ink, Brand.line)
         ButtonVariant.Danger -> Triple(Sem.Danger.text, Color.White, null)
     }
     Box(
@@ -110,7 +111,7 @@ fun BottomNavBar(currentRoute: String, onNavigate: (String) -> Unit) {
         ) {
             NAV_TABS.forEach { tab ->
                 val active = currentRoute == tab.route
-                val color = if (active) Brand.teal else Brand.muted
+                val color = if (active) Brand.ledger else Brand.inkMuted
                 Column(
                     modifier = Modifier
                         .weight(1f)

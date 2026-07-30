@@ -16,7 +16,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Brand.warm,
+      backgroundColor: Brand.paper,
       body: SafeArea(
         child: Column(
           children: [
@@ -26,7 +26,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
                 children: [
                   const SizedBox(height: 8),
                   const Text('가족 보호', style: CallSafeType.screenTitle),
-                  Text('가족과 함께 더 안전하게 지켜요', style: CallSafeType.body.copyWith(color: Brand.muted)),
+                  Text('가족과 함께 더 안전하게 지켜요', style: CallSafeType.body.copyWith(color: Brand.inkMuted)),
                   const SizedBox(height: 16),
                   Container(
                     decoration: BoxDecoration(color: Brand.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: Brand.line)),
@@ -35,14 +35,14 @@ class _FamilyScreenState extends State<FamilyScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
                           decoration: const BoxDecoration(
-                            color: Brand.tealLight,
+                            color: Brand.ledgerLight,
                             borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.check_circle, color: Brand.teal, size: 14),
+                              const Icon(Icons.check_circle, color: Brand.ledger, size: 14),
                               const SizedBox(width: 6),
-                              Text('연결된 보호자 · 1명', style: CallSafeType.caption.copyWith(color: Brand.teal, fontWeight: FontWeight.bold)),
+                              Text('연결된 보호자 · 1명', style: CallSafeType.caption.copyWith(color: Brand.ledger, fontWeight: FontWeight.bold)),
                             ],
                           ),
                         ),
@@ -53,7 +53,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
                               Container(
                                 width: 52,
                                 height: 52,
-                                decoration: const BoxDecoration(color: Color(0xFFFEF3C7), shape: BoxShape.circle),
+                                decoration: const BoxDecoration(color: Color(0xFFF0E4D2), shape: BoxShape.circle),
                                 alignment: Alignment.center,
                                 child: const Text('👩', style: TextStyle(fontSize: 24)),
                               ),
@@ -110,8 +110,8 @@ class _FamilyScreenState extends State<FamilyScreen> {
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                    decoration: BoxDecoration(color: Brand.tealLight, borderRadius: BorderRadius.circular(14)),
-                    child: Text('보호자가 알림을 받으면 같이 상황을 확인하고 도움을 줄 수 있어요.', style: CallSafeType.subcopy.copyWith(color: Brand.teal)),
+                    decoration: BoxDecoration(color: Brand.ledgerLight, borderRadius: BorderRadius.circular(14)),
+                    child: Text('보호자가 알림을 받으면 같이 상황을 확인하고 도움을 줄 수 있어요.', style: CallSafeType.subcopy.copyWith(color: Brand.ledger)),
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -147,7 +147,7 @@ class _ToggleRow extends StatelessWidget {
               ],
             ),
           ),
-          Switch(value: value, onChanged: onChanged, activeThumbColor: Brand.teal),
+          Switch(value: value, onChanged: onChanged, activeThumbColor: Brand.ledger),
         ],
       ),
     );
@@ -161,21 +161,21 @@ class DottedAddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Brand.tealLight,
+      color: Brand.ledgerLight,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
           height: 58,
-          decoration: BoxDecoration(border: Border.all(color: Brand.tealMid, width: 1.5), borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(border: Border.all(color: Brand.ledgerMid, width: 1.5), borderRadius: BorderRadius.circular(16)),
           alignment: Alignment.center,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.add, color: Brand.teal, size: 20),
+              const Icon(Icons.add, color: Brand.ledger, size: 20),
               const SizedBox(width: 8),
-              Text('보호자 추가하기', style: CallSafeType.emphasis.copyWith(color: Brand.teal)),
+              Text('보호자 추가하기', style: CallSafeType.emphasis.copyWith(color: Brand.ledger)),
             ],
           ),
         ),
