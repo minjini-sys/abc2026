@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { MessageSquare, Image, PhoneCall, Check, ChevronRight } from "lucide-react";
-import { C } from "../lib/tokens";
+import { C, DISPLAY_FONT } from "../lib/tokens";
 import { Screen, StatusBar, Btn } from "../components/shared";
 
 const STEPS = [
@@ -47,33 +47,33 @@ export default function Onboarding() {
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 24px 0" }}>
         <div style={{ display: "flex", gap: 5 }}>
           {STEPS.map((_, i) => (
-            <div key={i} style={{ height: 5, width: i === step ? 28 : 8, borderRadius: 3, background: i === step ? C.teal : C.lineDark, transition: "width 0.2s" }} />
+            <div key={i} style={{ height: 5, width: i === step ? 28 : 8, borderRadius: 3, background: i === step ? C.ledger : C.lineDark, transition: "width 0.2s" }} />
           ))}
         </div>
-        <span style={{ fontSize: 13, color: C.muted }}>{step + 1} / {STEPS.length}단계</span>
+        <span style={{ fontSize: 13, color: C.inkMuted }}>{step + 1} / {STEPS.length}단계</span>
       </div>
 
       <div style={{ display: "flex", justifyContent: "center", padding: "28px 0 24px" }}>
-        <div style={{ width: 108, height: 108, borderRadius: 30, background: C.tealLight, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 0 0 14px rgba(27,110,140,0.06)` }}>
-          <Icon size={48} color={C.teal} strokeWidth={1.6} />
+        <div style={{ width: 108, height: 108, borderRadius: 30, background: C.ledgerLight, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 0 0 14px rgba(31,78,66,0.06)` }}>
+          <Icon size={48} color={C.ledger} strokeWidth={1.6} />
         </div>
       </div>
 
       <div style={{ padding: "0 24px", flex: 1 }}>
-        <h1 style={{ fontSize: 26, fontWeight: 800, color: C.near, lineHeight: 1.35, marginBottom: 18, whiteSpace: "pre-line" }}>
+        <h1 style={{ fontSize: 26, fontWeight: 700, color: C.ink, lineHeight: 1.35, marginBottom: 18, whiteSpace: "pre-line", fontFamily: DISPLAY_FONT }}>
           {title}
         </h1>
 
         <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, padding: "18px 20px" }}>
-          <p style={{ fontSize: 13, fontWeight: 700, color: C.teal, marginBottom: 8 }}>왜 필요해요?</p>
-          <p style={{ fontSize: 17, color: C.near, lineHeight: 1.7 }}>{why}</p>
+          <p style={{ fontSize: 13, fontWeight: 700, color: C.ledger, marginBottom: 8 }}>왜 필요해요?</p>
+          <p style={{ fontSize: 17, color: C.ink, lineHeight: 1.7 }}>{why}</p>
         </div>
 
         <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginTop: 14, padding: "0 4px" }}>
-          <div style={{ width: 20, height: 20, borderRadius: "50%", background: C.teal, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>
+          <div style={{ width: 20, height: 20, borderRadius: "50%", background: C.ledger, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>
             <Check size={11} color="#fff" strokeWidth={3.5} />
           </div>
-          <p style={{ fontSize: 14, color: C.mid, lineHeight: 1.6 }}>{assurance}</p>
+          <p style={{ fontSize: 14, color: C.inkMid, lineHeight: 1.6 }}>{assurance}</p>
         </div>
       </div>
 
@@ -81,7 +81,7 @@ export default function Onboarding() {
         <Btn label={isLast ? "시작하기" : "허용하고 다음으로"} icon={<ChevronRight size={18} strokeWidth={2.5} />} onClick={next} />
         <button
           onClick={next}
-          style={{ height: 48, color: C.muted, fontSize: 16, background: "none", border: "none", fontFamily: "inherit", cursor: "pointer" }}
+          style={{ height: 48, color: C.inkMuted, fontSize: 16, background: "none", border: "none", fontFamily: "inherit", cursor: "pointer" }}
         >
           나중에 할게요
         </button>

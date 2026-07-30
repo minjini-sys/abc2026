@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { ChevronRight } from "lucide-react";
-import { C, SEM, type Sem } from "../lib/tokens";
+import { C, SEM, DISPLAY_FONT, type Sem } from "../lib/tokens";
 import { Screen, StatusBar, NavBar, Chip } from "../components/shared";
 
 type Row = { num: string; time: string; type: Sem; desc: string };
@@ -32,7 +32,7 @@ export default function History() {
       <StatusBar />
 
       <div style={{ padding: "6px 24px 10px" }}>
-        <h2 style={{ fontSize: 24, fontWeight: 800, color: C.near }}>확인 기록</h2>
+        <h2 style={{ fontSize: 24, fontWeight: 700, color: C.ink, fontFamily: DISPLAY_FONT }}>확인 기록</h2>
       </div>
 
       <div style={{ display: "flex", gap: 8, padding: "0 24px 12px" }}>
@@ -47,9 +47,9 @@ export default function History() {
                 borderRadius: 100,
                 fontSize: 14,
                 fontWeight: 700,
-                background: on ? C.teal : C.card,
-                color: on ? "#fff" : C.muted,
-                border: `1.5px solid ${on ? C.teal : C.line}`,
+                background: on ? C.ledger : C.card,
+                color: on ? "#fff" : C.inkMuted,
+                border: `1.5px solid ${on ? C.ledger : C.line}`,
                 cursor: "pointer",
                 fontFamily: "inherit",
                 transition: "all 0.15s",
@@ -72,11 +72,11 @@ export default function History() {
             >
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                  <p style={{ fontSize: 17, fontWeight: 700, color: C.near }}>{r.num}</p>
+                  <p style={{ fontSize: 17, fontWeight: 700, color: C.ink }}>{r.num}</p>
                   <Chip type={r.type} />
                 </div>
-                <p style={{ fontSize: 14, color: C.mid }}>{r.desc}</p>
-                <p style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{r.time}</p>
+                <p style={{ fontSize: 14, color: C.inkMid }}>{r.desc}</p>
+                <p style={{ fontSize: 12, color: C.inkMuted, marginTop: 2 }}>{r.time}</p>
               </div>
               <ChevronRight size={17} color={C.lineDark} />
             </button>

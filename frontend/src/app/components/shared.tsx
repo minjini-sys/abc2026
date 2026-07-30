@@ -3,7 +3,7 @@ import { Shield, Clock, Users, Bell } from "lucide-react";
 import { C, SEM, FONT, type Sem } from "../lib/tokens";
 
 export function StatusBar({ light = false }: { light?: boolean }) {
-  const fg = light ? "rgba(255,255,255,0.8)" : C.near;
+  const fg = light ? "rgba(255,255,255,0.8)" : C.ink;
   return (
     <div className="flex items-center justify-between" style={{ padding: "10px 20px 4px", color: fg, fontSize: 12 }}>
       <span style={{ fontWeight: 700 }}>9:41</span>
@@ -41,7 +41,7 @@ export function NavBar() {
           <Link
             key={id}
             to={to}
-            style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 10, gap: 3, color: on ? C.teal : C.muted, textDecoration: "none" }}
+            style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 10, gap: 3, color: on ? C.ledger : C.inkMuted, textDecoration: "none" }}
           >
             <Icon size={22} strokeWidth={on ? 2.5 : 1.8} />
             <span style={{ fontSize: 11, fontWeight: on ? 700 : 400 }}>{label}</span>
@@ -69,15 +69,16 @@ export function Btn({
   onClick,
 }: {
   label: string;
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "seal";
   icon?: React.ReactNode;
   onClick?: () => void;
 }) {
   const styles: Record<string, React.CSSProperties> = {
-    primary: { background: C.teal, color: "#fff", border: "none" },
-    secondary: { background: C.card, color: C.near, border: `1.5px solid ${C.line}` },
-    ghost: { background: "transparent", color: C.muted, border: "none" },
-    danger: { background: "#991B1B", color: "#fff", border: "none" },
+    primary: { background: C.ledger, color: "#fff", border: "none" },
+    seal: { background: C.seal, color: "#fff", border: "none" },
+    secondary: { background: C.card, color: C.ink, border: `1.5px solid ${C.line}` },
+    ghost: { background: "transparent", color: C.inkMuted, border: "none" },
+    danger: { background: SEM.danger.text, color: "#fff", border: "none" },
   };
   return (
     <button
@@ -85,7 +86,7 @@ export function Btn({
       style={{
         width: "100%",
         height: 60,
-        borderRadius: 16,
+        borderRadius: 14,
         fontSize: 17,
         fontWeight: 700,
         display: "flex",
@@ -104,7 +105,7 @@ export function Btn({
 }
 
 // Full-height mobile screen shell — real app viewport, no fake phone bezel.
-export function Screen({ children, background = C.warm }: { children: React.ReactNode; background?: string }) {
+export function Screen({ children, background = C.paper }: { children: React.ReactNode; background?: string }) {
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background, fontFamily: FONT }}>
       {children}
