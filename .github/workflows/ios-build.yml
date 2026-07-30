@@ -1,0 +1,39 @@
+name: iOS build (CallSafe)
+
+# Runs on GitHub's hosted macOS runners so an iOS build can be verified without owning a Mac.
+# Builds unsigned (--no-codesign) since no Apple Developer certificate/profile is configured yet —
+# this confirms the app compiles for iOS, not that it's ready for TestFlight/App Store submission.
+# Add signing secrets and switch to `flutter build ipa` once there's an Apple Developer account
+# to sign with.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ios_app/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch: {}
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: ios_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build ios --release --no-codesign
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: callsafe-ios-unsigned-build
+          path: ios_app/build/ios/iphoneos/Runner.app
+          if-no-files-found: error
