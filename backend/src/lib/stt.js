@@ -9,12 +9,13 @@ import { pipeline } from "@xenova/transformers";
 const execFileAsync = promisify(execFile);
 
 // Local, on-device speech-to-text (Whisper via ONNX) — same "no API key, nothing leaves the
-// server" approach as the RAG embeddings in rag.js. Whisper-tiny for now so the model download
-// stays fast to verify; swap for whisper-small/medium in production for real Korean accuracy —
-// tiny is genuinely not very accurate, this only proves the pipeline works end to end.
+// server" approach as the RAG embeddings in rag.js. whisper-small: real Korean transcription
+// accuracy (tiny mangled "국민건강보험공단" into "국민건강볶음봉단" and dropped the RAG match
+// below threshold in testing). ~250MB download on first request — if that's too slow for the
+// demo box, whisper-base is a smaller fallback; whisper-medium if even more accuracy is needed.
 let transcriberPromise;
 function getTranscriber() {
-  transcriberPromise ??= pipeline("automatic-speech-recognition", "Xenova/whisper-tiny");
+  transcriberPromise ??= pipeline("automatic-speech-recognition", "Xenova/whisper-small");
   return transcriberPromise;
 }
 
