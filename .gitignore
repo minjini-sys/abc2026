@@ -4,3 +4,4 @@ app/.env
 __pycache__/
 *.pyc
 app/data/*.parquet
+app/data/live_tracking/

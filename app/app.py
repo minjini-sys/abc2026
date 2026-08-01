@@ -24,6 +24,7 @@ inject()
 DATA_DIR = Path(__file__).parent / "data"
 REAL_DATA = DATA_DIR / "factors_fmp.parquet"
 SYNTHETIC_DATA = DATA_DIR / "factors_synthetic.parquet"
+FX_DATA = DATA_DIR / "usdkrw.parquet"
 
 
 @st.cache_data
@@ -32,6 +33,14 @@ def load_panel():
     if REAL_DATA.exists():
         return pd.read_parquet(REAL_DATA), "real"
     return pd.read_parquet(SYNTHETIC_DATA), "synthetic"
+
+
+@st.cache_data
+def load_fx():
+    """월말 USD/KRW 환율 시계열. 실데이터(USD 표시 종목) 백테스트를 원화로 환산할 때만 사용한다."""
+    if FX_DATA.exists():
+        return pd.read_parquet(FX_DATA)["usdkrw"]
+    return None
 
 
 def data_caption(dates, n_symbols, source: str) -> str:
@@ -124,13 +133,19 @@ elif ss.step == "backtest":
     dates = panel.index.get_level_values("date")
     n_symbols = panel.index.get_level_values("symbol").nunique()
     start_year = dates.min().year
+    fx = load_fx() if source == "real" else None
     with st.spinner("과거 데이터로 검증하는 중..."):
-        r = run_backtest(panel, h, monthly_krw=monthly)
+        r = run_backtest(panel, h, monthly_krw=monthly, fx_series=fx)
 
     ui.header("3단계 · 검증 결과", h.nickname, "이렇게 됐을 거예요",
               f"매달 {monthly//10000}만원씩, {start_year}년부터 투자했다면")
     ui.stat_row(r.cagr, r.mdd, len(r.holdings_last))
     st.caption(data_caption(dates, n_symbols, source))
+    if source == "real":
+        if r.fx_applied:
+            st.caption("💱 미국 주식(USD) 가격에 월별 원/달러 환율을 반영해 원화 환산 수익률로 계산했어요.")
+        else:
+            st.caption("💱 환율 데이터를 찾지 못해 USD 가격을 환전 없이 그대로 사용했어요 (숫자가 실제 원화 수익률과 다를 수 있어요).")
 
     # 적립식 평가액 곡선 (납입 원금 대비)
     contrib = pd.Series(range(1, len(r.dca_curve) + 1), index=r.dca_curve.index) * monthly
@@ -180,14 +195,57 @@ elif ss.step == "tracking":
     with st.spinner("최신 시세를 불러오는 중..."):
         status = refresh_tracking(ss.tracking_id)
     ui.tracking_card(status)
+    if status.fx_applied:
+        st.caption("💱 원/달러 환율 변동을 반영한 원화 환산 등락률이에요.")
+    else:
+        st.caption("💱 환율 조회에 실패해서 USD 등락률을 환전 없이 그대로 썼어요.")
+
+    holdings_sorted = sorted(status.holdings.items(), key=lambda kv: kv[1]["weight_pct"], reverse=True)
+    pie_syms = [s for s, h in holdings_sorted if h["weight_pct"] > 0]
+    pie_vals = [h["weight_pct"] for s, h in holdings_sorted if h["weight_pct"] > 0]
+    if pie_syms:
+        pie = pgo.Figure(data=[pgo.Pie(
+            labels=pie_syms, values=pie_vals, hole=0.55, sort=False,
+            marker=dict(colors=["#4f6ef7", "#7a5cf0", "#9b7cff", "#5f79ff", "#8fa3ff",
+                                 "#b3a5ff", "#6d5efc", "#a78bfa"], line=dict(color="#ffffff", width=2)),
+            textinfo="label+percent", textfont=dict(size=12, family="Pretendard Variable, sans-serif"),
+        )])
+        pie.update_layout(
+            height=280, margin=dict(l=0, r=0, t=8, b=0), showlegend=False,
+            paper_bgcolor="rgba(0,0,0,0)",
+            font=dict(family="Pretendard Variable, sans-serif", size=12),
+        )
+        st.plotly_chart(pie, use_container_width=True, config={"displayModeBar": False})
+
+    if len(status.return_curve) >= 2:
+        fig = pgo.Figure()
+        fig.add_hline(y=0, line=dict(color="#9aa0ac", width=1, dash="dot"))
+        fig.add_scatter(x=status.return_curve.index, y=status.return_curve.values,
+                        name="등락률", line=dict(color="#4f6ef7", width=3),
+                        fill="tozeroy", fillcolor="rgba(79,110,247,0.08)")
+        fig.update_layout(
+            template=None, height=220, margin=dict(l=0, r=0, t=8, b=0),
+            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(family="Pretendard Variable, sans-serif", size=12),
+            showlegend=False,
+            yaxis=dict(gridcolor="rgba(150,150,150,0.15)", ticksuffix="%"),
+            xaxis=dict(gridcolor="rgba(0,0,0,0)"),
+        )
+        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    else:
+        st.caption("진입 첫날이라 아직 그래프로 보여드릴 시세 흐름이 부족해요. 다음에 다시 열어보시면 곡선이 생겨요.")
+
     st.caption("⚠️ 진입 후 전체 등락률을 총 납입 가정액에 단순 적용한 근사치입니다. "
                "실제 매달 납입 시점을 반영한 정밀 계산이 아니며, 실제 매수도 하지 않았습니다.")
 
-    c1, c2 = st.columns(2)
+    c1, c2, c3 = st.columns(3)
     with c1:
         if st.button("다시 불러오기", key="refresh_tracking"):
             st.rerun()
     with c2:
+        if st.button("알고리즘 변경", key="change_algo", type="secondary"):
+            go("interview")
+    with c3:
         if st.button("처음으로", key="tracking_home", type="secondary"):
             ss.step = "intro"
             st.rerun()

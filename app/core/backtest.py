@@ -2,7 +2,12 @@
 
 v1은 월간 데이터 기준 (리밸런싱 주기 = 데이터 주기 = 월간).
 데이터 계약: DataFrame index=(date, symbol) MultiIndex,
-컬럼 = FACTOR_GLOSSARY 키들 + "close" (월말 수정 종가).
+컬럼 = FACTOR_GLOSSARY 키들 + "close" (월말 수정 종가, 미국 종목은 USD).
+
+환율: 종목 가격이 USD인 실데이터(FMP)를 쓸 때, `fx_series`(월말 USD/KRW, app/data/usdkrw.parquet,
+scripts/fetch_fx.py로 생성)를 넘기면 (1+USD수익률)×(1+환율변동률)-1 로 원화 환산 수익률을 적용한다.
+넘기지 않으면(예: 합성 데이터) 환전 없이 그대로 사용한다 — 합성 데이터는 애초에 실제 통화 단위가
+없는 가상 데이터라 환율 개념 자체가 적용되지 않는다.
 """
 from dataclasses import dataclass
 
@@ -24,6 +29,7 @@ class BacktestResult:
     dca_final_value: float            # 적립식: 최종 평가액
     dca_curve: pd.Series              # 적립식 평가액 곡선
     holdings_last: pd.Series          # 마지막 리밸런싱 시점 보유 종목 → 비중(%)
+    fx_applied: bool = False          # 원화 환산(환율 반영)이 적용됐는지
 
 
 def _composite_scores(df_month: pd.DataFrame, used_factors: dict[str, float]) -> pd.Series:
@@ -46,6 +52,7 @@ def run_backtest(
     cost_bps: float = 20.0,
     start: str | None = None,
     end: str | None = None,
+    fx_series: pd.Series | None = None,
 ) -> BacktestResult:
     dates = panel.index.get_level_values("date").unique().sort_values()
     if start:
@@ -58,6 +65,7 @@ def run_backtest(
     cost = cost_bps / 10_000
     rets, held_prev = [], set()
     holdings_last = pd.Series(dtype=float)
+    fx_hits = 0
 
     for t in range(len(dates) - 1):
         d_now, d_next = dates[t], dates[t + 1]
@@ -79,7 +87,14 @@ def run_backtest(
             rets.append(0.0)
             continue
         fwd = (nxt.loc[common, "close"] / snap.loc[common, "close"] - 1.0).clip(-0.9, 3.0)
-        port_ret = float(fwd.mean())  # 동일가중
+        port_ret = float(fwd.mean())  # 동일가중, USD 기준(환전 전)
+
+        if fx_series is not None and d_now in fx_series.index and d_next in fx_series.index:
+            fx_now, fx_next = fx_series.loc[d_now], fx_series.loc[d_next]
+            if pd.notna(fx_now) and pd.notna(fx_next) and fx_now > 0:
+                fx_ret = float(fx_next / fx_now - 1.0)
+                port_ret = (1 + port_ret) * (1 + fx_ret) - 1.0
+                fx_hits += 1
 
         turnover = len(set(common) - held_prev) / max(len(common), 1)
         rets.append(port_ret - turnover * cost)
@@ -114,4 +129,5 @@ def run_backtest(
         dca_final_value=value,
         dca_curve=dca_curve,
         holdings_last=holdings_last,
+        fx_applied=fx_hits > 0,
     )

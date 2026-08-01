@@ -6,13 +6,19 @@
 DB 없이 JSON 파일(app/data/live_tracking/*.json)에 기록을 남긴다 — 이 프로젝트의
 다른 데이터 계층(parquet 캐시)과 마찬가지로 파일 기반이다.
 
+환율: 추적 대상 종목은 미국 주식(USD)이라, 원/달러 환율 변동을 반영해야 실제 원화
+투자 결과에 가깝다. Frankfurter API(무료, 키 불필요)로 진입일 이후 일별 환율을 받아
+(1+USD수익률)×(1+환율변동률)-1 로 원화 환산한다 (core/backtest.py와 같은 방식).
+환율 조회에 실패하면 USD 가격을 환전 없이 그대로 쓰고 경고를 남긴다 — 조용히 틀린
+숫자를 보여주지 않기 위함이다.
+
 한계(정직하게 명시):
   - 실데이터(factors_fmp.parquet, 약 40종목) 유니버스에서만 동작한다. 합성 데이터로는
     실제 시세 조회가 불가능하므로 추적을 시작할 수 없다.
   - 수익률은 진입 후 전체 등락률을 총 납입액에 단순 적용한 근사치다. core/backtest.py의
     적립식(DCA) 계산처럼 월별 실제 납입 시점을 반영한 정밀 복리 계산이 아니다.
-  - FMP 무료 티어 호출 한도 내에서 동작하며, 조회 실패 시 마지막으로 기록된 값으로 대체하고
-    경고를 남긴다.
+  - FMP/Frankfurter 무료 API 호출 한도 내에서 동작하며, 조회 실패 시 마지막으로 기록된
+    값(또는 환전 미반영)으로 대체하고 경고를 남긴다.
 """
 import json
 import sys
@@ -22,6 +28,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 import pandas as pd
+import requests
 
 from .backtest import _composite_scores
 from .schema import Hypothesis
@@ -30,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from test_fmp import get  # .env 로드 + apikey 부착 GET 헬퍼 재사용  # noqa: E402
 
 TRACK_DIR = Path(__file__).resolve().parents[1] / "data" / "live_tracking"
+FX_BASE_URL = "https://api.frankfurter.app"
 
 
 @dataclass
@@ -44,11 +52,17 @@ class TrackingStatus:
     portfolio_return_pct: float
     estimated_value_krw: float
     last_updated: str
+    return_curve: pd.Series  # 진입일 이후 날짜별 포트폴리오 등락률(%, 환율 반영), 그래프용
+    fx_applied: bool = False
     warnings: list = field(default_factory=list)
 
 
-def _fetch_latest_close(symbol: str) -> float | None:
-    """해당 종목의 가장 최근 종가. 실패 시 None (예외를 던지지 않음 — 폴백 설계 일관성)."""
+def _fetch_price_history(symbol: str) -> pd.Series | None:
+    """해당 종목의 전체 일별 종가 시계열(날짜 인덱스, USD). 실패 시 None.
+
+    최신가와 히스토리 그래프를 한 번의 호출로 같이 얻으려고 전체 시계열을 받아
+    마지막 값을 현재가로도 재사용한다 (호출 수를 늘리지 않기 위함).
+    """
     try:
         _, _, r = get("historical-price-eod/full", symbol=symbol)
         if r.status_code != 200:
@@ -58,8 +72,26 @@ def _fetch_latest_close(symbol: str) -> float | None:
             return None
         df = pd.DataFrame(data)
         df["date"] = pd.to_datetime(df["date"])
-        df = df.sort_values("date")
-        return float(df.iloc[-1]["close"])
+        df = df.sort_values("date").set_index("date")
+        return df["close"]
+    except Exception:
+        return None
+
+
+def _fetch_fx_history(since: date) -> pd.Series | None:
+    """진입일 이후 일별 USD/KRW 환율(Frankfurter, 무료·키 불필요). 실패 시 None."""
+    try:
+        end = datetime.now().strftime("%Y-%m-%d")
+        start_str = since.strftime("%Y-%m-%d")
+        resp = requests.get(f"{FX_BASE_URL}/{start_str}..{end}",
+                             params={"from": "USD", "to": "KRW"}, timeout=15)
+        if resp.status_code != 200:
+            return None
+        rates = resp.json().get("rates", {})
+        if not rates:
+            return None
+        s = pd.Series({pd.Timestamp(d): v["KRW"] for d, v in rates.items()}).sort_index()
+        return s
     except Exception:
         return None
 
@@ -114,38 +146,71 @@ def start_tracking(hyp: Hypothesis, monthly_krw: float, panel: pd.DataFrame, sou
 
 
 def refresh_tracking(tracking_id: str) -> TrackingStatus:
-    """저장된 추적 기록을 불러와 보유 종목의 최신 가격을 조회하고 현재 상태를 계산한다."""
+    """저장된 추적 기록을 불러와 보유 종목의 가격 히스토리 + 환율을 조회하고 현재 상태 + 원화 환산 등락률 곡선을 계산한다."""
     path = TRACK_DIR / f"{tracking_id}.json"
     if not path.exists():
         raise FileNotFoundError(f"추적 기록 없음: {tracking_id}")
     record = json.loads(path.read_text(encoding="utf-8"))
+    started = datetime.strptime(record["started_at"], "%Y-%m-%d").date()
 
     warnings = []
+    fx_hist = _fetch_fx_history(started)
+    fx_applied = fx_hist is not None and not fx_hist.empty
+    fx_entry = float(fx_hist.iloc[0]) if fx_applied else None
+    fx_now = float(fx_hist.iloc[-1]) if fx_applied else None
+    if not fx_applied:
+        warnings.append("환율 조회 실패 — USD 가격을 환전 없이 그대로 사용했습니다")
+
     weighted_return = 0.0
+    per_symbol_curves = {}  # symbol -> 진입일 이후 가중 등락률(%, 환율 반영) Series
     for symbol, h in record["holdings"].items():
-        price = _fetch_latest_close(symbol)
-        if price is None:
-            warnings.append(f"{symbol}: 최신 가격 조회 실패 — 이전 기록값 사용")
+        hist = _fetch_price_history(symbol)
+        if hist is None or hist.empty:
+            warnings.append(f"{symbol}: 시세 조회 실패 — 이전 기록값 사용")
             price = h.get("current_price", h["entry_price"])
+            stock_return = price / h["entry_price"] - 1.0
+        else:
+            price = float(hist.iloc[-1])
+            since_entry = hist[hist.index.date >= started]
+            usd_return_now = price / h["entry_price"] - 1.0
+            if fx_applied:
+                stock_return = (1 + usd_return_now) * (fx_now / fx_entry) - 1.0
+            else:
+                stock_return = usd_return_now
+            if not since_entry.empty:
+                usd_curve = since_entry / h["entry_price"] - 1.0
+                if fx_applied:
+                    fx_aligned = fx_hist.reindex(since_entry.index, method="ffill").ffill().bfill()
+                    combined_curve = (1 + usd_curve) * (fx_aligned / fx_entry) - 1.0
+                else:
+                    combined_curve = usd_curve
+                per_symbol_curves[symbol] = combined_curve * 100 * (h["weight_pct"] / 100)
         h["current_price"] = price
-        stock_return = price / h["entry_price"] - 1.0
         h["return_pct"] = round(stock_return * 100, 2)
         weighted_return += (h["weight_pct"] / 100) * stock_return
         time.sleep(0.15)  # FMP 레이트리밋 여유 (fetch_fmp.py와 동일 관례)
 
-    started = datetime.strptime(record["started_at"], "%Y-%m-%d").date()
+    # 종목별 가중 등락률 곡선을 날짜 기준으로 합쳐 포트폴리오 전체 등락률 곡선을 만든다.
+    # 종목마다 거래일이 살짝 달라질 수 있어 결측은 직전 값으로 채운다(ffill).
+    if per_symbol_curves:
+        combined = pd.DataFrame(per_symbol_curves).sort_index().ffill().bfill()
+        return_curve = combined.sum(axis=1)
+    else:
+        return_curve = pd.Series(dtype=float)
+
     elapsed_days = max(0, (date.today() - started).days)
     elapsed_months = max(1, elapsed_days // 30 + 1)  # 시작월 포함한 대략적 납입 개월 수
 
     monthly_krw = record["monthly_krw"]
     total_contributed = monthly_krw * elapsed_months
-    # 근사치: 진입 후 전체 등락률을 총 납입액에 그대로 적용 (월별 정밀 DCA 복리 아님 — 모듈 docstring 참고)
+    # 근사치: 진입 후 전체 등락률(환율 반영)을 총 납입액에 그대로 적용 (월별 정밀 DCA 복리 아님 — 모듈 docstring 참고)
     estimated_value = total_contributed * (1 + weighted_return)
 
     record["history"].append({
         "checked_at": datetime.now().isoformat(),
         "portfolio_return_pct": round(weighted_return * 100, 2),
         "estimated_value_krw": round(estimated_value),
+        "fx_applied": fx_applied,
     })
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -160,6 +225,8 @@ def refresh_tracking(tracking_id: str) -> TrackingStatus:
         portfolio_return_pct=round(weighted_return * 100, 2),
         estimated_value_krw=round(estimated_value),
         last_updated=datetime.now().isoformat(),
+        return_curve=return_curve,
+        fx_applied=fx_applied,
         warnings=warnings,
     )
 

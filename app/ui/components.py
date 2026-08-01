@@ -69,10 +69,12 @@ def chat_question(q: str, hint: str = ""):
 def tracking_card(status) -> None:
     """실시간 추적 현황 카드. status는 core.live_tracker.TrackingStatus."""
     gain = status.estimated_value_krw - status.total_contributed
+    sorted_holdings = sorted(status.holdings.items(), key=lambda kv: kv[1]["weight_pct"], reverse=True)
     holdings_rows = "".join(
         f'<div class="factor">{html.escape(sym)} '
+        f'<span style="color: var(--text-low);">{h["weight_pct"]:.1f}% · 월 {status.monthly_krw * h["weight_pct"] / 100:,.0f}원</span> '
         f'<b class="{"up" if h["return_pct"] >= 0 else "down"}">{h["return_pct"]:+.1f}%</b></div>'
-        for sym, h in status.holdings.items()
+        for sym, h in sorted_holdings
     )
     warn_html = (
         f'<p style="color: var(--negative); font-size: 13px;">⚠️ {html.escape("; ".join(status.warnings))}</p>'
