@@ -1,0 +1,124 @@
+"""FMP 무료 티어로 실데이터 팩터 패널을 만든다.
+
+무료 티어 확인된 한계 (2026-07-31 테스트):
+  - 일별 주가(historical-price-eod/full): 최근 5년 (2021-08 ~ 2026-07), 약 1254일
+  - 연간 재무비율/지표/성장률(ratios, key-metrics, financial-growth): limit<=5 (최근 5개 회계연도)
+  - 일별 시가총액 히스토리: 막힘(프리미엄) — 연간 key-metrics의 marketCap을 그 회계연도 구간에
+    forward-fill해서 근사치로 쓴다.
+  - from/to 날짜 파라미터: 프리미엄. 기본 응답 범위(최근 구간)만 받을 수 있다.
+
+종목당 4콜(price, ratios, key-metrics, financial-growth) × 40종목 = 160콜 (일일 250콜 한도 내).
+"""
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_fmp import get  # .env 로드 + apikey 부착 GET 헬퍼 재사용
+
+OUT = Path(__file__).resolve().parent.parent / "data"
+
+# 섹터 다양성 확보 (가치/퀄리티/성장 팩터가 갈리도록) — 무료 스크리너 콜 없이 정적 목록 사용
+UNIVERSE = [
+    "AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA", "AVGO", "ORCL", "CRM",
+    "JPM", "BAC", "WFC", "GS", "V", "MA", "AXP", "BRK-B",
+    "JNJ", "PFE", "UNH", "ABBV", "MRK", "LLY",
+    "PG", "KO", "PEP", "WMT", "COST", "MCD", "HD",
+    "XOM", "CVX",
+    "CAT", "BA", "HON", "UPS",
+    "DIS", "NFLX", "CMCSA",
+]
+
+RATIO_FIELDS = {
+    "priceToEarningsRatio": "priceToEarningsRatio",
+    "priceToBookRatio": "priceToBookRatio",
+    "debtToEquityRatio": "debtToEquityRatio",
+}
+KEY_METRIC_FIELDS = {
+    "evToEBITDA": "evToEBITDA",
+    "returnOnEquity": "returnOnEquity",
+    "freeCashFlow": "freeCashFlowYield",  # 절대값 대신 정규화된 수익률 사용 (섹터 간 비교 가능)
+    "marketCap": "marketCap",
+}
+GROWTH_FIELDS = {
+    "epsgrowth": "epsgrowth",
+    "netIncomeGrowth": "netIncomeGrowth",
+    "operatingIncomeGrowth": "operatingIncomeGrowth",
+}
+
+
+def fetch_symbol(symbol: str) -> pd.DataFrame | None:
+    """월별 (date, symbol) 인덱스의 팩터 패널 조각을 반환. 실패 시 None."""
+    _, _, price_r = get("historical-price-eod/full", symbol=symbol)
+    if price_r.status_code != 200:
+        print(f"  [{symbol}] price 실패: {price_r.status_code}")
+        return None
+    price = pd.DataFrame(price_r.json())
+    if price.empty:
+        return None
+    price["date"] = pd.to_datetime(price["date"])
+    price = price.sort_values("date").set_index("date")
+    monthly_close = price["close"].resample("ME").last().dropna()
+    if len(monthly_close) < 13:
+        print(f"  [{symbol}] 데이터 부족 ({len(monthly_close)}개월)")
+        return None
+
+    annual = pd.DataFrame(index=monthly_close.index)
+    for label, (path, fields) in {
+        "ratios": ("ratios", RATIO_FIELDS),
+        "key-metrics": ("key-metrics", KEY_METRIC_FIELDS),
+        "financial-growth": ("financial-growth", GROWTH_FIELDS),
+    }.items():
+        _, _, r = get(path, symbol=symbol, period="annual", limit=5)
+        if r.status_code != 200:
+            print(f"  [{symbol}] {label} 실패: {r.status_code}")
+            continue
+        rows = pd.DataFrame(r.json())
+        if rows.empty:
+            continue
+        rows["date"] = pd.to_datetime(rows["date"])
+        rows = rows.sort_values("date").set_index("date")
+        for our_key, fmp_key in fields.items():
+            if fmp_key not in rows.columns:
+                continue
+            # 회계연도 발표일 시점 값을 월별 인덱스에 맞춰 forward-fill (그 다음 발표 전까지 유효)
+            series = rows[fmp_key].reindex(
+                rows.index.union(monthly_close.index)
+            ).sort_index().ffill()
+            annual[our_key] = series.reindex(monthly_close.index, method="ffill")
+
+    out = annual.copy()
+    out["close"] = monthly_close
+    out["symbol"] = symbol
+    out = out.dropna(subset=[c for c in out.columns if c not in ("symbol",)], how="any")
+    return out.reset_index().rename(columns={"index": "date"})
+
+
+def main():
+    parts = []
+    for i, sym in enumerate(UNIVERSE, 1):
+        print(f"[{i}/{len(UNIVERSE)}] {sym} ...")
+        df = fetch_symbol(sym)
+        if df is not None and not df.empty:
+            parts.append(df)
+        time.sleep(0.15)  # 레이트리밋 여유
+
+    if not parts:
+        print("수집된 데이터가 없습니다.")
+        return
+
+    panel = pd.concat(parts).set_index(["date", "symbol"]).sort_index()
+    OUT.mkdir(parents=True, exist_ok=True)
+    out_path = OUT / "factors_fmp.parquet"
+    panel.to_parquet(out_path)
+    n_symbols = panel.index.get_level_values("symbol").nunique()
+    dates = panel.index.get_level_values("date")
+    print(f"\n저장 완료: {out_path}")
+    print(f"종목 {n_symbols}개 / {dates.min().date()} ~ {dates.max().date()} / shape={panel.shape}")
+
+
+if __name__ == "__main__":
+    main()

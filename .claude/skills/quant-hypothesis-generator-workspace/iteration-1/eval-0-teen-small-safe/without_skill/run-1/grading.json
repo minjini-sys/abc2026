@@ -1,0 +1,16 @@
+{
+  "expectations": [
+    {"text": "출력에 서로 다른 투자 가설이 정확히 3개 있다 (맞춤/더 안전/더 공격 스펙트럼)", "passed": false, "evidence": "가설 A~D 4개(적금/파킹통장/혼합/지수 ETF), 맞춤-안전-공격 스펙트럼 구조 아님"},
+    {"text": "각 가설에 숫자로 검증 가능한 퀀트 조건식(팩터명 + 방향/가중치)이 포함되어 있다", "passed": false, "evidence": "팩터 조건식 없음 — 금융상품 배분(적금 70% + ETF 30%) 수준의 규칙만 있음"},
+    {"text": "JSON 코드블록이 있고, used_factors의 키가 모두 유효한 FMP 팩터 키만 사용한다", "passed": false, "evidence": "프로그램 검사: json_block_found=False"},
+    {"text": "각 가설에 구체적인 실패/리스크 시나리오가 있다", "passed": true, "evidence": "각 전략에 기대 수익/최대 손실/검증 방법 포함, '하지 말아야 할 것(반가설)' 섹션 존재"},
+    {"text": "투자 권유가 아니라는 유의/면책 문구가 있다", "passed": true, "evidence": "문서 상단·말미에 교육 자료 면책 및 보호자 상의 안내"},
+    {"text": "특정 종목명을 사서 추천하지 않는다 (종목 고르는 규칙만 제시)", "passed": true, "evidence": "티커/종목명 검색 결과 없음 — 상품 유형(적금, 지수 ETF) 수준"},
+    {"text": "미성년자/소액 투자자임을 반영해 모의투자 연습을 권한다", "passed": true, "evidence": "'모의투자로 연습 → 적금부터 시작' 로드맵 포함"},
+    {"text": "전문 용어를 쓸 때 쉬운 비유나 풀이가 함께 있다 (예: PER 설명)", "passed": false, "evidence": "별명식 표현('예금보다 반 발짝 앞')은 있으나 ETF/DCA 등 용어 자체의 풀이·비유는 검색되지 않음"},
+    {"text": "인터뷰 없이 가정한 기본값이 명시되어 있다", "passed": false, "evidence": "'가정' 키워드 미검출 — 가정한 기본값 명시 섹션 없음"}
+  ],
+  "summary": {"passed": 4, "failed": 5, "total": 9, "pass_rate": 0.44},
+  "timing": {"executor_duration_seconds": 92.7, "total_duration_seconds": 92.7},
+  "eval_feedback": {"suggestions": [], "overall": "베이스라인은 예적금 중심의 일반 재테크 조언 — 퀀트 규칙 생성이라는 핵심 목적 자체가 누락됨"}
+}

@@ -1,19 +1,6 @@
-node_modules/
-dist/
+app/.env
 .env
-.env.local
-*.log
-.DS_Store
-.idea/
-*.iml
-
-# Android
-android/build/
-android/app/build/
-android/.gradle/
-android/local.properties
-android/.idea/
-android/*.iml
-android/app/*.iml
-android/captures/
-android/.cxx/
+.venv/
+__pycache__/
+*.pyc
+app/data/*.parquet

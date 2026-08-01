@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Compose owns theming at runtime (see ui/theme/Theme.kt); this is just the
-         window-level base theme Android needs before the first Compose frame draws. -->
-    <style name="Theme.CallSafe" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">@android:color/transparent</item>
-    </style>
-</resources>

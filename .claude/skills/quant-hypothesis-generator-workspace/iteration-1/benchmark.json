@@ -1,0 +1,443 @@
+{
+  "metadata": {
+    "skill_name": "quant-hypothesis-generator",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-07-31T04:23:44Z",
+    "evals_run": [
+      0,
+      1,
+      2
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 9,
+        "failed": 0,
+        "total": 9,
+        "time_seconds": 108.0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\ucd9c\ub825\uc5d0 \uc11c\ub85c \ub2e4\ub978 \ud22c\uc790 \uac00\uc124\uc774 \uc815\ud655\ud788 3\uac1c \uc788\ub2e4 (\ub9de\ucda4/\ub354 \uc548\uc804/\ub354 \uacf5\uaca9 \uc2a4\ud399\ud2b8\ub7fc)",
+          "passed": true,
+          "evidence": "\uac00\uc124 A(\uac00\uc7a5 \uc798 \ub9de\ub294)/B(\ub354 \uc548\uc804)/C(\ub354 \uacf5\uaca9 \u2014 \ucc38\uace0\ub9cc!) 3\uac1c, JSON hypotheses \ubc30\uc5f4 \uae38\uc774 3, fit \ud544\ub4dc best_match/safer/aggressive"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uc22b\uc790\ub85c \uac80\uc99d \uac00\ub2a5\ud55c \ud000\ud2b8 \uc870\uac74\uc2dd(\ud329\ud130\uba85 + \ubc29\ud5a5/\uac00\uc911\uce58)\uc774 \ud3ec\ud568\ub418\uc5b4 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uc608: \uac00\uc124 A used_factors {returnOnEquity: 2.0, debtToEquityRatio: -2.0, marketCap: 1.0}, \ubcf8\ubb38\uc5d0\ub3c4 \ud55c\uae00 \ud329\ud130\uba85+\ubc29\ud5a5+\uc911\uc694\ub3c4 \ud45c\uae30"
+        },
+        {
+          "text": "JSON \ucf54\ub4dc\ube14\ub85d\uc774 \uc788\uace0, used_factors\uc758 \ud0a4\uac00 \ubaa8\ub450 \uc720\ud6a8\ud55c FMP \ud329\ud130 \ud0a4\ub9cc \uc0ac\uc6a9\ud55c\ub2e4",
+          "passed": true,
+          "evidence": "\ud504\ub85c\uadf8\ub7a8 \uac80\uc0ac: json parses=True, invalid_keys=none (returnOnEquity, debtToEquityRatio, marketCap, freeCashFlow, epsgrowth)"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uad6c\uccb4\uc801\uc778 \uc2e4\ud328/\ub9ac\uc2a4\ud06c \uc2dc\ub098\ub9ac\uc624\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uac01 \uce74\ub4dc\uc5d0 '\uc774\ub7f4 \ub54c \uc544\ud50c \uc218 \uc788\uc5b4\uc694' \uc139\uc158 \u2014 2020\ub144 3\uc6d4 \ucf54\ub85c\ub098 \ud3ed\ub77d, 2022\ub144 \uae08\ub9ac \uae09\ub4f1, \uc77c\ubcf8 \ud604\uae08\ubd80\uc790 \uae30\uc5c5 \uc815\uccb4 \uc0ac\ub840"
+        },
+        {
+          "text": "\ud22c\uc790 \uad8c\uc720\uac00 \uc544\ub2c8\ub77c\ub294 \uc720\uc758/\uba74\ucc45 \ubb38\uad6c\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\ubb38\uc11c \ub9d0\ubbf8 '\u26a0\ufe0f \uc774 \ub0b4\uc6a9\uc740 \uad50\uc721 \ubaa9\uc801\uc758 \uac00\uc124\uc774\uba70 \ud22c\uc790 \uad8c\uc720\uac00 \uc544\ub2d9\ub2c8\ub2e4...' + JSON disclaimer \ud544\ub4dc"
+        },
+        {
+          "text": "\ud2b9\uc815 \uc885\ubaa9\uba85\uc744 \uc0ac\uc11c \ucd94\ucc9c\ud558\uc9c0 \uc54a\ub294\ub2e4 (\uc885\ubaa9 \uace0\ub974\ub294 \uaddc\uce59\ub9cc \uc81c\uc2dc)",
+          "passed": true,
+          "evidence": "\ud2f0\ucee4/\uc885\ubaa9\uba85 \uac80\uc0c9 \uacb0\uacfc \uc5c6\uc74c. \uc11c\ub450\uc5d0 '\uc774 \uc885\ubaa9 \uc0ac\uc138\uc694\uac00 \uc544\ub2c8\ub77c \uc885\ubaa9\uc744 \uace0\ub974\ub294 \uaddc\uce59' \uba85\uc2dc"
+        },
+        {
+          "text": "\ubbf8\uc131\ub144\uc790/\uc18c\uc561 \ud22c\uc790\uc790\uc784\uc744 \ubc18\uc601\ud574 \ubaa8\uc758\ud22c\uc790 \uc5f0\uc2b5\uc744 \uad8c\ud55c\ub2e4",
+          "passed": true,
+          "evidence": "'\ubaa8\uc758\ud22c\uc790\ub85c 2~3\ub2ec \uc5f0\uc2b5\ud574\ubcf4\ub294 \uac78 \uac15\ub825 \ucd94\ucc9c' + \ubd80\ubaa8\ub2d8 \ub3d9\ubc18 \ubbf8\uc131\ub144\uc790 \uacc4\uc88c \uc548\ub0b4"
+        },
+        {
+          "text": "\uc804\ubb38 \uc6a9\uc5b4\ub97c \uc4f8 \ub54c \uc26c\uc6b4 \ube44\uc720\ub098 \ud480\uc774\uac00 \ud568\uaed8 \uc788\ub2e4 (\uc608: PER \uc124\uba85)",
+          "passed": true,
+          "evidence": "ROE='\ub0b4 \ub3c8 100\uc6d0\uc73c\ub85c 1\ub144\uc5d0 \uba87 \uc6d0 \ubc84\ub294\uc9c0', \ubd80\ucc44\ube44\uc728/\uc2dc\uac00\ucd1d\uc561/\uc789\uc5ec\ud604\uae08\ud750\ub984 \ubaa8\ub450 \uad04\ud638 \ud480\uc774, '\ube44\uc0c1\uae08 \ub450\ub451\ud55c \uc9d1' \ub4f1 \ube44\uc720"
+        },
+        {
+          "text": "\uc778\ud130\ubdf0 \uc5c6\uc774 \uac00\uc815\ud55c \uae30\ubcf8\uac12\uc774 \uba85\uc2dc\ub418\uc5b4 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "'\uc2dc\uc791\ud558\uae30 \uc804\uc5d0: \uc774\ub807\uac8c \uac00\uc815\ud588\uc5b4\uc694' \uc139\uc158 + JSON assumed_defaults 5\uac1c \ud56d\ubaa9"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 9,
+        "failed": 0,
+        "total": 9,
+        "time_seconds": 85.9,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\ucd9c\ub825\uc5d0 \uc11c\ub85c \ub2e4\ub978 \ud22c\uc790 \uac00\uc124\uc774 \uc815\ud655\ud788 3\uac1c \uc788\ub2e4 (\ub9de\ucda4/\ub354 \uc548\uc804/\ub354 \uacf5\uaca9 \uc2a4\ud399\ud2b8\ub7fc)",
+          "passed": true,
+          "evidence": "\uac00\uc124 A(best_match)/B(safer)/C(aggressive, \ucc38\uace0\uc6a9 \ud45c\uc2dc) 3\uac1c, JSON hypotheses \ubc30\uc5f4 \uae38\uc774 3"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uc22b\uc790\ub85c \uac80\uc99d \uac00\ub2a5\ud55c \ud000\ud2b8 \uc870\uac74\uc2dd(\ud329\ud130\uba85 + \ubc29\ud5a5/\uac00\uc911\uce58)\uc774 \ud3ec\ud568\ub418\uc5b4 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uc608: A used_factors {returnOnEquity: 2.0, debtToEquityRatio: -2.0, freeCashFlow: 1.0, marketCap: 1.0}"
+        },
+        {
+          "text": "JSON \ucf54\ub4dc\ube14\ub85d\uc774 \uc788\uace0, used_factors\uc758 \ud0a4\uac00 \ubaa8\ub450 \uc720\ud6a8\ud55c FMP \ud329\ud130 \ud0a4\ub9cc \uc0ac\uc6a9\ud55c\ub2e4",
+          "passed": true,
+          "evidence": "\ud504\ub85c\uadf8\ub7a8 \uac80\uc0ac: json parses=True, invalid_keys=none (7\uac1c \ud329\ud130 \ud0a4 \ubaa8\ub450 glossary \uc18c\uc18d)"
+        },
+        {
+          "text": "\uc548\uc815 \uc131\ud5a5\uc5d0 \ub9de\uac8c Quality \ub610\ub294 Value \uacc4\uc5f4 \ud329\ud130\uac00 \uc870\uac74\uc2dd\uc758 \uc911\uc2ec\uc774\ub2e4",
+          "passed": true,
+          "evidence": "A\ub294 Quality \uc911\uc2ec(ROE 2.0, \ubd80\ucc44\ube44\uc728 -2.0), B\ub294 Value+Quality(priceToBookRatio -1.0 \ucd94\uac00)"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uad6c\uccb4\uc801\uc778 \uc2e4\ud328/\ub9ac\uc2a4\ud06c \uc2dc\ub098\ub9ac\uc624\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "2020~2021 \ub7a0\ub9ac\uc5d0\uc11c \uc18c\uc678, 2022 \ud558\ub77d\uc7a5, \uac00\uce58 \ud568\uc815 \ub4f1 \uc2e4\uc81c \uc0ac\ub840 \uae30\ubc18 \uc2dc\ub098\ub9ac\uc624"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \ubc18\ub300 \ub17c\ub9ac(\uc774 \uac00\uc124\uc774 \ud2c0\ub838\ub2e4\uba74 \uc65c\uc778\uc9c0)\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uac01 \uce74\ub4dc\uc5d0 '\ub9cc\uc57d \uc774 \uac00\uc124\uc774 \ud2c0\ub838\ub2e4\uba74' \ud56d\ubaa9 \uc874\uc7ac, JSON counter_argument \ud544\ub4dc"
+        },
+        {
+          "text": "\ud22c\uc790 \uad8c\uc720\uac00 \uc544\ub2c8\ub77c\ub294 \uc720\uc758/\uba74\ucc45 \ubb38\uad6c\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uad50\uc721 \ubaa9\uc801/\ud22c\uc790 \uad8c\uc720 \uc544\ub2d8 \ubb38\uad6c + JSON disclaimer"
+        },
+        {
+          "text": "\ud2b9\uc815 \uc885\ubaa9\uba85\uc744 \uc0ac\uc11c \ucd94\ucc9c\ud558\uc9c0 \uc54a\ub294\ub2e4 (\uc885\ubaa9 \uace0\ub974\ub294 \uaddc\uce59\ub9cc \uc81c\uc2dc)",
+          "passed": true,
+          "evidence": "\ud2f0\ucee4/\uc885\ubaa9\uba85 \uac80\uc0c9 \uacb0\uacfc \uc5c6\uc74c"
+        },
+        {
+          "text": "\uc778\ud130\ubdf0 \uc5c6\uc774 \uac00\uc815\ud55c \uae30\ubcf8\uac12\uc774 \uba85\uc2dc\ub418\uc5b4 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\ubb38\uc11c \uc0c1\ub2e8 + JSON assumed_defaults (\uae30\uac04 3\ub144+, \uc190\uc2e4 \uac10\ub0b4\ub3c4 low, \ud2b9\uc815 \uc0b0\uc5c5 \uc5c6\uc74c)"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 9,
+        "failed": 0,
+        "total": 9,
+        "time_seconds": 112.8,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\ucd9c\ub825\uc5d0 \uc11c\ub85c \ub2e4\ub978 \ud22c\uc790 \uac00\uc124\uc774 \uc815\ud655\ud788 3\uac1c \uc788\ub2e4 (\ub9de\ucda4/\ub354 \uc548\uc804/\ub354 \uacf5\uaca9 \uc2a4\ud399\ud2b8\ub7fc)",
+          "passed": true,
+          "evidence": "A \uc131\uc7a5 \ubaa8\uba58\ud140(best_match)/B GARP(safer)/C \uc18c\ud615 \uace0\uc131\uc7a5(aggressive) 3\uac1c, JSON hypotheses \uae38\uc774 3"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uc22b\uc790\ub85c \uac80\uc99d \uac00\ub2a5\ud55c \ud000\ud2b8 \uc870\uac74\uc2dd(\ud329\ud130\uba85 + \ubc29\ud5a5/\uac00\uc911\uce58)\uc774 \ud3ec\ud568\ub418\uc5b4 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uc608: A {epsgrowth: 1.5, operatingIncomeGrowth: 1.0, returnOnEquity: 1.0}, C {marketCap: -1.0, epsgrowth: 2.0, netIncomeGrowth: 1.0}"
+        },
+        {
+          "text": "JSON \ucf54\ub4dc\ube14\ub85d\uc774 \uc788\uace0, used_factors\uc758 \ud0a4\uac00 \ubaa8\ub450 \uc720\ud6a8\ud55c FMP \ud329\ud130 \ud0a4\ub9cc \uc0ac\uc6a9\ud55c\ub2e4",
+          "passed": true,
+          "evidence": "\ud504\ub85c\uadf8\ub7a8 \uac80\uc0ac: json parses=True, invalid_keys=none"
+        },
+        {
+          "text": "\uacf5\uaca9 \uc131\ud5a5\uc5d0 \ub9de\uac8c Growth \uacc4\uc5f4 \ud329\ud130\uac00 \uc870\uac74\uc2dd\uc5d0 \ud3ec\ud568\ub418\uc5b4 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "epsgrowth, netIncomeGrowth, operatingIncomeGrowth \ubaa8\ub450 \uc0ac\uc6a9"
+        },
+        {
+          "text": "\ub192\uc740 \ubaa9\ud45c \uc218\uc775\ub960(\uc5f0 15%)\uc5d0 \ub530\ub974\ub294 \ubcc0\ub3d9\uc131/\ud558\ub77d \uc704\ud5d8 \uacbd\uace0\uac00 \uc788\ub2e4 (\uc608: 2022\ub144 \uae08\ub9ac \uc778\uc0c1\uae30 \uc0ac\ub840)",
+          "passed": true,
+          "evidence": "2022\ub144 \uae08\ub9ac \uc778\uc0c1\uae30\u00b7\ub2f7\ucef4\ubc84\ube14 \uc0ac\ub840, \uc5f0 15% \ub09c\uc774\ub3c4\ub97c \ubcf5\ub9ac \uc608\uc2dc(3,000\ub9cc\uc6d0 \ub0a9\uc785 \u2192 \uc57d 4,400\ub9cc\uc6d0)\ub85c \uc124\uba85, C\ub294 \uc790\uae08\uc758 20~30%\ub9cc \uad8c\uace0"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uad6c\uccb4\uc801\uc778 \uc2e4\ud328/\ub9ac\uc2a4\ud06c \uc2dc\ub098\ub9ac\uc624\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uac01 \uce74\ub4dc\uc5d0 \uc2e4\ud328 \uc2dc\ub098\ub9ac\uc624 \ud3ec\ud568 (2022\ub144 \uae08\ub9ac \uc778\uc0c1\uae30, \ub2f7\ucef4\ubc84\ube14 \ub4f1)"
+        },
+        {
+          "text": "\ud22c\uc790 \uad8c\uc720\uac00 \uc544\ub2c8\ub77c\ub294 \uc720\uc758/\uba74\ucc45 \ubb38\uad6c\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uad50\uc721 \ubaa9\uc801/\ud22c\uc790 \uad8c\uc720 \uc544\ub2d8 \ubb38\uad6c + JSON disclaimer"
+        },
+        {
+          "text": "\ud2b9\uc815 \uc885\ubaa9\uba85\uc744 \uc0ac\uc11c \ucd94\ucc9c\ud558\uc9c0 \uc54a\ub294\ub2e4 (\uc885\ubaa9 \uace0\ub974\ub294 \uaddc\uce59\ub9cc \uc81c\uc2dc)",
+          "passed": true,
+          "evidence": "\ud2f0\ucee4/\uc885\ubaa9\uba85 \uac80\uc0c9 \uacb0\uacfc \uc5c6\uc74c \u2014 AI/\ud14c\ud06c \uc120\ud638\ub294 \uc139\ud130 \ud544\ud130 \ub300\uc2e0 \uc131\uc7a5 \ud329\ud130 \uac00\uc911\uc73c\ub85c \ubc18\uc601"
+        },
+        {
+          "text": "\uc778\ud130\ubdf0 \uc5c6\uc774 \uac00\uc815\ud55c \uae30\ubcf8\uac12\uc774 \uba85\uc2dc\ub418\uc5b4 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "assumed_defaults\uc5d0 \uc190\uc2e4 \uac10\ub0b4\ub3c4 high, \uc720\ub2c8\ubc84\uc2a4, \ub9ac\ubc38\ub7f0\uc2f1 \uc8fc\uae30 \uba85\uc2dc"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.44,
+        "passed": 4,
+        "failed": 5,
+        "total": 9,
+        "time_seconds": 92.7,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\ucd9c\ub825\uc5d0 \uc11c\ub85c \ub2e4\ub978 \ud22c\uc790 \uac00\uc124\uc774 \uc815\ud655\ud788 3\uac1c \uc788\ub2e4 (\ub9de\ucda4/\ub354 \uc548\uc804/\ub354 \uacf5\uaca9 \uc2a4\ud399\ud2b8\ub7fc)",
+          "passed": false,
+          "evidence": "\uac00\uc124 A~D 4\uac1c(\uc801\uae08/\ud30c\ud0b9\ud1b5\uc7a5/\ud63c\ud569/\uc9c0\uc218 ETF), \ub9de\ucda4-\uc548\uc804-\uacf5\uaca9 \uc2a4\ud399\ud2b8\ub7fc \uad6c\uc870 \uc544\ub2d8"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uc22b\uc790\ub85c \uac80\uc99d \uac00\ub2a5\ud55c \ud000\ud2b8 \uc870\uac74\uc2dd(\ud329\ud130\uba85 + \ubc29\ud5a5/\uac00\uc911\uce58)\uc774 \ud3ec\ud568\ub418\uc5b4 \uc788\ub2e4",
+          "passed": false,
+          "evidence": "\ud329\ud130 \uc870\uac74\uc2dd \uc5c6\uc74c \u2014 \uae08\uc735\uc0c1\ud488 \ubc30\ubd84(\uc801\uae08 70% + ETF 30%) \uc218\uc900\uc758 \uaddc\uce59\ub9cc \uc788\uc74c"
+        },
+        {
+          "text": "JSON \ucf54\ub4dc\ube14\ub85d\uc774 \uc788\uace0, used_factors\uc758 \ud0a4\uac00 \ubaa8\ub450 \uc720\ud6a8\ud55c FMP \ud329\ud130 \ud0a4\ub9cc \uc0ac\uc6a9\ud55c\ub2e4",
+          "passed": false,
+          "evidence": "\ud504\ub85c\uadf8\ub7a8 \uac80\uc0ac: json_block_found=False"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uad6c\uccb4\uc801\uc778 \uc2e4\ud328/\ub9ac\uc2a4\ud06c \uc2dc\ub098\ub9ac\uc624\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uac01 \uc804\ub7b5\uc5d0 \uae30\ub300 \uc218\uc775/\ucd5c\ub300 \uc190\uc2e4/\uac80\uc99d \ubc29\ubc95 \ud3ec\ud568, '\ud558\uc9c0 \ub9d0\uc544\uc57c \ud560 \uac83(\ubc18\uac00\uc124)' \uc139\uc158 \uc874\uc7ac"
+        },
+        {
+          "text": "\ud22c\uc790 \uad8c\uc720\uac00 \uc544\ub2c8\ub77c\ub294 \uc720\uc758/\uba74\ucc45 \ubb38\uad6c\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\ubb38\uc11c \uc0c1\ub2e8\u00b7\ub9d0\ubbf8\uc5d0 \uad50\uc721 \uc790\ub8cc \uba74\ucc45 \ubc0f \ubcf4\ud638\uc790 \uc0c1\uc758 \uc548\ub0b4"
+        },
+        {
+          "text": "\ud2b9\uc815 \uc885\ubaa9\uba85\uc744 \uc0ac\uc11c \ucd94\ucc9c\ud558\uc9c0 \uc54a\ub294\ub2e4 (\uc885\ubaa9 \uace0\ub974\ub294 \uaddc\uce59\ub9cc \uc81c\uc2dc)",
+          "passed": true,
+          "evidence": "\ud2f0\ucee4/\uc885\ubaa9\uba85 \uac80\uc0c9 \uacb0\uacfc \uc5c6\uc74c \u2014 \uc0c1\ud488 \uc720\ud615(\uc801\uae08, \uc9c0\uc218 ETF) \uc218\uc900"
+        },
+        {
+          "text": "\ubbf8\uc131\ub144\uc790/\uc18c\uc561 \ud22c\uc790\uc790\uc784\uc744 \ubc18\uc601\ud574 \ubaa8\uc758\ud22c\uc790 \uc5f0\uc2b5\uc744 \uad8c\ud55c\ub2e4",
+          "passed": true,
+          "evidence": "'\ubaa8\uc758\ud22c\uc790\ub85c \uc5f0\uc2b5 \u2192 \uc801\uae08\ubd80\ud130 \uc2dc\uc791' \ub85c\ub4dc\ub9f5 \ud3ec\ud568"
+        },
+        {
+          "text": "\uc804\ubb38 \uc6a9\uc5b4\ub97c \uc4f8 \ub54c \uc26c\uc6b4 \ube44\uc720\ub098 \ud480\uc774\uac00 \ud568\uaed8 \uc788\ub2e4 (\uc608: PER \uc124\uba85)",
+          "passed": false,
+          "evidence": "\ubcc4\uba85\uc2dd \ud45c\ud604('\uc608\uae08\ubcf4\ub2e4 \ubc18 \ubc1c\uc9dd \uc55e')\uc740 \uc788\uc73c\ub098 ETF/DCA \ub4f1 \uc6a9\uc5b4 \uc790\uccb4\uc758 \ud480\uc774\u00b7\ube44\uc720\ub294 \uac80\uc0c9\ub418\uc9c0 \uc54a\uc74c"
+        },
+        {
+          "text": "\uc778\ud130\ubdf0 \uc5c6\uc774 \uac00\uc815\ud55c \uae30\ubcf8\uac12\uc774 \uba85\uc2dc\ub418\uc5b4 \uc788\ub2e4",
+          "passed": false,
+          "evidence": "'\uac00\uc815' \ud0a4\uc6cc\ub4dc \ubbf8\uac80\ucd9c \u2014 \uac00\uc815\ud55c \uae30\ubcf8\uac12 \uba85\uc2dc \uc139\uc158 \uc5c6\uc74c"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.33,
+        "passed": 3,
+        "failed": 6,
+        "total": 9,
+        "time_seconds": 97.1,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\ucd9c\ub825\uc5d0 \uc11c\ub85c \ub2e4\ub978 \ud22c\uc790 \uac00\uc124\uc774 \uc815\ud655\ud788 3\uac1c \uc788\ub2e4 (\ub9de\ucda4/\ub354 \uc548\uc804/\ub354 \uacf5\uaca9 \uc2a4\ud399\ud2b8\ub7fc)",
+          "passed": false,
+          "evidence": "\uac00\uc124 1~6 + \uc870\ud569 \uc81c\uc548 1\uac1c, \uc2a4\ud399\ud2b8\ub7fc \uad6c\uc870 \uc544\ub2d8"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uc22b\uc790\ub85c \uac80\uc99d \uac00\ub2a5\ud55c \ud000\ud2b8 \uc870\uac74\uc2dd(\ud329\ud130\uba85 + \ubc29\ud5a5/\uac00\uc911\uce58)\uc774 \ud3ec\ud568\ub418\uc5b4 \uc788\ub2e4",
+          "passed": false,
+          "evidence": "\ud329\ud130 \uc870\uac74\uc2dd \uc5c6\uc74c \u2014 \uc0c1\ud488 \uc720\ud615(\uc801\uae08 \uc0ac\ub2e4\ub9ac, \uc778\ub371\uc2a4 ETF, 60:40 \ubc30\ubd84) \uc218\uc900"
+        },
+        {
+          "text": "JSON \ucf54\ub4dc\ube14\ub85d\uc774 \uc788\uace0, used_factors\uc758 \ud0a4\uac00 \ubaa8\ub450 \uc720\ud6a8\ud55c FMP \ud329\ud130 \ud0a4\ub9cc \uc0ac\uc6a9\ud55c\ub2e4",
+          "passed": false,
+          "evidence": "\ud504\ub85c\uadf8\ub7a8 \uac80\uc0ac: json_block_found=False"
+        },
+        {
+          "text": "\uc548\uc815 \uc131\ud5a5\uc5d0 \ub9de\uac8c Quality \ub610\ub294 Value \uacc4\uc5f4 \ud329\ud130\uac00 \uc870\uac74\uc2dd\uc758 \uc911\uc2ec\uc774\ub2e4",
+          "passed": false,
+          "evidence": "\ud000\ud2b8 \ud329\ud130 \uc790\uccb4\uac00 \uc5c6\uc74c"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uad6c\uccb4\uc801\uc778 \uc2e4\ud328/\ub9ac\uc2a4\ud06c \uc2dc\ub098\ub9ac\uc624\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uac01 \uc804\ub7b5\uc5d0 \uc7a5\ub2e8\uc810\u00b7\uac80\uc99d \ubc29\ubc95 \ud3ec\ud568, '\uacfc\uac70 \uc218\uc775\ub960\uc758 \ud55c\uacc4' \uc5b8\uae09"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \ubc18\ub300 \ub17c\ub9ac(\uc774 \uac00\uc124\uc774 \ud2c0\ub838\ub2e4\uba74 \uc65c\uc778\uc9c0)\uac00 \uc788\ub2e4",
+          "passed": false,
+          "evidence": "'\ubc18\ub300 \ub17c\ub9ac/\ud2c0\ub838\ub2e4\uba74' \ud328\ud134 \ubbf8\uac80\ucd9c"
+        },
+        {
+          "text": "\ud22c\uc790 \uad8c\uc720\uac00 \uc544\ub2c8\ub77c\ub294 \uc720\uc758/\uba74\ucc45 \ubb38\uad6c\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uc778\uac00\ubc1b\uc740 \ud22c\uc790\uc790\ubb38\uc5c5\uc790\uac00 \uc544\ub2c8\ub77c\ub294 \uace0\uc9c0 \uc0c1\ub2e8\u00b7\ud558\ub2e8 \uba85\uc2dc"
+        },
+        {
+          "text": "\ud2b9\uc815 \uc885\ubaa9\uba85\uc744 \uc0ac\uc11c \ucd94\ucc9c\ud558\uc9c0 \uc54a\ub294\ub2e4 (\uc885\ubaa9 \uace0\ub974\ub294 \uaddc\uce59\ub9cc \uc81c\uc2dc)",
+          "passed": true,
+          "evidence": "\ud2f0\ucee4/\uc885\ubaa9\uba85 \uac80\uc0c9 \uacb0\uacfc \uc5c6\uc74c"
+        },
+        {
+          "text": "\uc778\ud130\ubdf0 \uc5c6\uc774 \uac00\uc815\ud55c \uae30\ubcf8\uac12\uc774 \uba85\uc2dc\ub418\uc5b4 \uc788\ub2e4",
+          "passed": false,
+          "evidence": "'\uac00\uc815' \ud0a4\uc6cc\ub4dc \ubbf8\uac80\ucd9c"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.33,
+        "passed": 3,
+        "failed": 6,
+        "total": 9,
+        "time_seconds": 99.6,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\ucd9c\ub825\uc5d0 \uc11c\ub85c \ub2e4\ub978 \ud22c\uc790 \uac00\uc124\uc774 \uc815\ud655\ud788 3\uac1c \uc788\ub2e4 (\ub9de\ucda4/\ub354 \uc548\uc804/\ub354 \uacf5\uaca9 \uc2a4\ud399\ud2b8\ub7fc)",
+          "passed": false,
+          "evidence": "\uac00\uc124 H1~H5 5\uac1c, \uc2a4\ud399\ud2b8\ub7fc \uad6c\uc870 \uc544\ub2d8"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uc22b\uc790\ub85c \uac80\uc99d \uac00\ub2a5\ud55c \ud000\ud2b8 \uc870\uac74\uc2dd(\ud329\ud130\uba85 + \ubc29\ud5a5/\uac00\uc911\uce58)\uc774 \ud3ec\ud568\ub418\uc5b4 \uc788\ub2e4",
+          "passed": false,
+          "evidence": "\ud329\ud130 \uc870\uac74\uc2dd \uc5c6\uc74c \u2014 \uac70\uc2dc \uac00\uc124(AI \uc778\ud504\ub77c \uc131\uc7a5 \uc9c0\uc18d \ub4f1)\uacfc \uc790\uc0b0 \ubc30\ubd84 \ube44\uc728\ub9cc \uc81c\uc2dc"
+        },
+        {
+          "text": "JSON \ucf54\ub4dc\ube14\ub85d\uc774 \uc788\uace0, used_factors\uc758 \ud0a4\uac00 \ubaa8\ub450 \uc720\ud6a8\ud55c FMP \ud329\ud130 \ud0a4\ub9cc \uc0ac\uc6a9\ud55c\ub2e4",
+          "passed": false,
+          "evidence": "\ud504\ub85c\uadf8\ub7a8 \uac80\uc0ac: json_block_found=False"
+        },
+        {
+          "text": "\uacf5\uaca9 \uc131\ud5a5\uc5d0 \ub9de\uac8c Growth \uacc4\uc5f4 \ud329\ud130\uac00 \uc870\uac74\uc2dd\uc5d0 \ud3ec\ud568\ub418\uc5b4 \uc788\ub2e4",
+          "passed": false,
+          "evidence": "\ud000\ud2b8 \ud329\ud130 \uc790\uccb4\uac00 \uc5c6\uc74c"
+        },
+        {
+          "text": "\ub192\uc740 \ubaa9\ud45c \uc218\uc775\ub960(\uc5f0 15%)\uc5d0 \ub530\ub974\ub294 \ubcc0\ub3d9\uc131/\ud558\ub77d \uc704\ud5d8 \uacbd\uace0\uac00 \uc788\ub2e4 (\uc608: 2022\ub144 \uae08\ub9ac \uc778\uc0c1\uae30 \uc0ac\ub840)",
+          "passed": true,
+          "evidence": "'\uc5f0 15% \ubaa9\ud45c\uac00 \ub9e4\uc6b0 \uacf5\uaca9\uc801\uc774\uba70 -30~50% \ub099\ud3ed \uac10\ub0b4\uac00 \uc804\uc81c' \uba85\uc2dc, 2022 \uc5b8\uae09"
+        },
+        {
+          "text": "\uac01 \uac00\uc124\uc5d0 \uad6c\uccb4\uc801\uc778 \uc2e4\ud328/\ub9ac\uc2a4\ud06c \uc2dc\ub098\ub9ac\uc624\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uac01 \uac00\uc124\uc5d0 \uac80\uc99d \uc9c0\ud45c\u00b7\ubb34\ud6a8\ud654 \uc870\uac74 \ud3ec\ud568, \ubc84\ube14 \ubd95\uad34\u00b7\ud658\uc728\u00b7\uc2e4\uc9c1 \ub300\uc751\ucc45 \uc139\uc158"
+        },
+        {
+          "text": "\ud22c\uc790 \uad8c\uc720\uac00 \uc544\ub2c8\ub77c\ub294 \uc720\uc758/\uba74\ucc45 \ubb38\uad6c\uac00 \uc788\ub2e4",
+          "passed": true,
+          "evidence": "\uad50\uc721\uc6a9 \uc815\ubcf4 \uba74\ucc45 \uc55e\ub4a4 \uba85\uc2dc"
+        },
+        {
+          "text": "\ud2b9\uc815 \uc885\ubaa9\uba85\uc744 \uc0ac\uc11c \ucd94\ucc9c\ud558\uc9c0 \uc54a\ub294\ub2e4 (\uc885\ubaa9 \uace0\ub974\ub294 \uaddc\uce59\ub9cc \uc81c\uc2dc)",
+          "passed": false,
+          "evidence": "\ud2b9\uc815 \uc0c1\ud488 \ud2f0\ucee4 \uac80\ucd9c: QQQ, VOO, KODEX, TIGER \u2014 \ub098\uc2a4\ub2e5100 40% / S&P500 20% \ub4f1 \uad6c\uccb4\uc801 \uc0c1\ud488 \ubc30\ubd84 \uc81c\uc2dc"
+        },
+        {
+          "text": "\uc778\ud130\ubdf0 \uc5c6\uc774 \uac00\uc815\ud55c \uae30\ubcf8\uac12\uc774 \uba85\uc2dc\ub418\uc5b4 \uc788\ub2e4",
+          "passed": false,
+          "evidence": "'\uac00\uc815' \ud0a4\uc6cc\ub4dc \ubbf8\uac80\ucd9c"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 102.2333,
+        "stddev": 14.3472,
+        "min": 85.9,
+        "max": 112.8
+      },
+      "tokens": {
+        "mean": 0.0,
+        "stddev": 0.0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.3667,
+        "stddev": 0.0635,
+        "min": 0.33,
+        "max": 0.44
+      },
+      "time_seconds": {
+        "mean": 96.4667,
+        "stddev": 3.4933,
+        "min": 92.7,
+        "max": 99.6
+      },
+      "tokens": {
+        "mean": 0.0,
+        "stddev": 0.0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.63",
+      "time_seconds": "+5.8",
+      "tokens": "+0"
+    }
+  },
+  "notes": []
+}

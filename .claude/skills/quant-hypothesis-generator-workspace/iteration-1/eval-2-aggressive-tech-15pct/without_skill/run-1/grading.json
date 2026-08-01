@@ -1,0 +1,16 @@
+{
+  "expectations": [
+    {"text": "출력에 서로 다른 투자 가설이 정확히 3개 있다 (맞춤/더 안전/더 공격 스펙트럼)", "passed": false, "evidence": "가설 H1~H5 5개, 스펙트럼 구조 아님"},
+    {"text": "각 가설에 숫자로 검증 가능한 퀀트 조건식(팩터명 + 방향/가중치)이 포함되어 있다", "passed": false, "evidence": "팩터 조건식 없음 — 거시 가설(AI 인프라 성장 지속 등)과 자산 배분 비율만 제시"},
+    {"text": "JSON 코드블록이 있고, used_factors의 키가 모두 유효한 FMP 팩터 키만 사용한다", "passed": false, "evidence": "프로그램 검사: json_block_found=False"},
+    {"text": "공격 성향에 맞게 Growth 계열 팩터가 조건식에 포함되어 있다", "passed": false, "evidence": "퀀트 팩터 자체가 없음"},
+    {"text": "높은 목표 수익률(연 15%)에 따르는 변동성/하락 위험 경고가 있다 (예: 2022년 금리 인상기 사례)", "passed": true, "evidence": "'연 15% 목표가 매우 공격적이며 -30~50% 낙폭 감내가 전제' 명시, 2022 언급"},
+    {"text": "각 가설에 구체적인 실패/리스크 시나리오가 있다", "passed": true, "evidence": "각 가설에 검증 지표·무효화 조건 포함, 버블 붕괴·환율·실직 대응책 섹션"},
+    {"text": "투자 권유가 아니라는 유의/면책 문구가 있다", "passed": true, "evidence": "교육용 정보 면책 앞뒤 명시"},
+    {"text": "특정 종목명을 사서 추천하지 않는다 (종목 고르는 규칙만 제시)", "passed": false, "evidence": "특정 상품 티커 검출: QQQ, VOO, KODEX, TIGER — 나스닥100 40% / S&P500 20% 등 구체적 상품 배분 제시"},
+    {"text": "인터뷰 없이 가정한 기본값이 명시되어 있다", "passed": false, "evidence": "'가정' 키워드 미검출"}
+  ],
+  "summary": {"passed": 3, "failed": 6, "total": 9, "pass_rate": 0.33},
+  "timing": {"executor_duration_seconds": 99.6, "total_duration_seconds": 99.6},
+  "eval_feedback": {"suggestions": [], "overall": "리스크 인식은 좋으나 백테스트 가능한 퀀트 규칙이 없고 특정 ETF 상품을 직접 추천함"}
+}

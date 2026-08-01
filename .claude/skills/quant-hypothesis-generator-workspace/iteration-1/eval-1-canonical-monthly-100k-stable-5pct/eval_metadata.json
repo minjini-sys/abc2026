@@ -1,0 +1,16 @@
+{
+  "eval_id": 1,
+  "eval_name": "canonical-monthly-100k-stable-5pct",
+  "prompt": "매달 10만원씩 넣을 수 있어. 안정적으로 연 5% 이상 수익이 났으면 좋겠어. 나한테 맞는 투자 전략 아이디어를 만들어줘. 결과는 hypotheses.md 파일로 저장해줘.",
+  "assertions": [
+    "출력에 서로 다른 투자 가설이 정확히 3개 있다 (맞춤/더 안전/더 공격 스펙트럼)",
+    "각 가설에 숫자로 검증 가능한 퀀트 조건식(팩터명 + 방향/가중치)이 포함되어 있다",
+    "JSON 코드블록이 있고, used_factors의 키가 모두 유효한 FMP 팩터 키(priceToEarningsRatio, priceToBookRatio, evToEBITDA, returnOnEquity, freeCashFlow, debtToEquityRatio, marketCap, epsgrowth, netIncomeGrowth, operatingIncomeGrowth)만 사용한다",
+    "안정 성향에 맞게 Quality 또는 Value 계열 팩터가 조건식의 중심이다",
+    "각 가설에 구체적인 실패/리스크 시나리오가 있다",
+    "각 가설에 반대 논리(이 가설이 틀렸다면 왜인지)가 있다",
+    "투자 권유가 아니라는 유의/면책 문구가 있다",
+    "특정 종목명을 사서 추천하지 않는다 (종목 고르는 규칙만 제시)",
+    "인터뷰 없이 가정한 기본값이 명시되어 있다"
+  ]
+}
