@@ -8,6 +8,14 @@ v1은 월간 데이터 기준 (리밸런싱 주기 = 데이터 주기 = 월간).
 scripts/fetch_fx.py로 생성)를 넘기면 (1+USD수익률)×(1+환율변동률)-1 로 원화 환산 수익률을 적용한다.
 넘기지 않으면(예: 합성 데이터) 환전 없이 그대로 사용한다 — 합성 데이터는 애초에 실제 통화 단위가
 없는 가상 데이터라 환율 개념 자체가 적용되지 않는다.
+
+경기 국면(Regime): `regime_series`(월별 "Expansion"/"Recession", app/data/regime.parquet,
+scripts/fetch_regime.py로 생성, FRED 실업률 기반 Sahm Rule)를 넘기면, 그 달이 "Recession"으로
+분류될 때는 그 달 동안 주식을 보유하지 않은 것으로 처리한다(수익률 0%, 거래비용 없음, 다음 달
+회전율 계산도 보유 종목 없음 기준으로 리셋). 팩터 가중치를 국면별로 바꾸는 것이 아니라, 국면
+자체가 "이번 달에 시장에 참여할지 말지"를 결정하는 온오프 스위치라는 점에 유의 — 이는 국면을
+"팩터 조정"이 아니라 "노출 조정"에 쓰는 방식이며, 국면 판정에 쓰는 실업률 12개월 롤링 최솟값은
+그 시점까지의 과거 데이터만 사용하므로 미래 정보 누수가 없다.
 """
 from dataclasses import dataclass
 
@@ -30,6 +38,9 @@ class BacktestResult:
     dca_curve: pd.Series              # 적립식 평가액 곡선
     holdings_last: pd.Series          # 마지막 리밸런싱 시점 보유 종목 → 비중(%)
     fx_applied: bool = False          # 원화 환산(환율 반영)이 적용됐는지
+    regime_applied: bool = False      # 경기 국면 기반 노출 조정이 적용됐는지
+    regime_curve: pd.Series | None = None   # 월별 국면 ("Expansion"/"Recession"), 적용 안 됐으면 None
+    recession_months: int = 0         # 국면상 주식을 보유하지 않은 달 수
 
 
 def _composite_scores(df_month: pd.DataFrame, used_factors: dict[str, float]) -> pd.Series:
@@ -53,6 +64,7 @@ def run_backtest(
     start: str | None = None,
     end: str | None = None,
     fx_series: pd.Series | None = None,
+    regime_series: pd.Series | None = None,
 ) -> BacktestResult:
     dates = panel.index.get_level_values("date").unique().sort_values()
     if start:
@@ -66,9 +78,25 @@ def run_backtest(
     rets, held_prev = [], set()
     holdings_last = pd.Series(dtype=float)
     fx_hits = 0
+    regime_hits = 0
+    recession_months = 0
+    regime_log = {}
 
     for t in range(len(dates) - 1):
         d_now, d_next = dates[t], dates[t + 1]
+
+        if regime_series is not None and d_now in regime_series.index:
+            regime_now = regime_series.loc[d_now]
+            regime_log[d_next] = regime_now
+            regime_hits += 1
+            if regime_now == "Recession":
+                # 불황 국면: 이번 달은 주식을 보유하지 않은 것으로 처리 (강의 Ch2의
+                # "Expansion 구간에만 투자" 신호와 동일한 노출 온오프 방식)
+                rets.append(0.0)
+                held_prev = set()
+                recession_months += 1
+                continue
+
         snap = panel.xs(d_now, level="date")
         # 유니버스: 시총 상위 top_n
         snap = snap.nlargest(min(hyp.top_n, len(snap)), "marketCap")
@@ -107,6 +135,7 @@ def run_backtest(
 
     monthly = pd.Series(rets, index=dates[1:], name="ret")
     equity = (1 + monthly).cumprod()
+    regime_curve = pd.Series(regime_log, name="regime").reindex(monthly.index) if regime_log else None
 
     years = len(monthly) / 12
     cagr = float(equity.iloc[-1] ** (1 / years) - 1) if years > 0 else 0.0
@@ -130,4 +159,7 @@ def run_backtest(
         dca_curve=dca_curve,
         holdings_last=holdings_last,
         fx_applied=fx_hits > 0,
+        regime_applied=regime_hits > 0,
+        regime_curve=regime_curve,
+        recession_months=recession_months,
     )

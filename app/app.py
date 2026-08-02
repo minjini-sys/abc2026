@@ -25,6 +25,7 @@ DATA_DIR = Path(__file__).parent / "data"
 REAL_DATA = DATA_DIR / "factors_fmp.parquet"
 SYNTHETIC_DATA = DATA_DIR / "factors_synthetic.parquet"
 FX_DATA = DATA_DIR / "usdkrw.parquet"
+REGIME_DATA = DATA_DIR / "regime.parquet"
 
 
 @st.cache_data
@@ -40,6 +41,14 @@ def load_fx():
     """월말 USD/KRW 환율 시계열. 실데이터(USD 표시 종목) 백테스트를 원화로 환산할 때만 사용한다."""
     if FX_DATA.exists():
         return pd.read_parquet(FX_DATA)["usdkrw"]
+    return None
+
+
+@st.cache_data
+def load_regime():
+    """월별 경기 국면(Expansion/Recession, FRED 실업률 기반 Sahm Rule). 실데이터·합성 데이터 모두에 적용 가능."""
+    if REGIME_DATA.exists():
+        return pd.read_parquet(REGIME_DATA)["regime"]
     return None
 
 
@@ -134,13 +143,17 @@ elif ss.step == "backtest":
     n_symbols = panel.index.get_level_values("symbol").nunique()
     start_year = dates.min().year
     fx = load_fx() if source == "real" else None
+    regime = load_regime()
     with st.spinner("과거 데이터로 검증하는 중..."):
-        r = run_backtest(panel, h, monthly_krw=monthly, fx_series=fx)
+        r = run_backtest(panel, h, monthly_krw=monthly, fx_series=fx, regime_series=regime)
 
     ui.header("3단계 · 검증 결과", h.nickname, "이렇게 됐을 거예요",
               f"매달 {monthly//10000}만원씩, {start_year}년부터 투자했다면")
     ui.stat_row(r.cagr, r.mdd, len(r.holdings_last))
     st.caption(data_caption(dates, n_symbols, source))
+    if r.regime_applied:
+        st.caption(f"📉 경기 침체 국면(실업률 기준)으로 판단된 {r.recession_months}개월은 "
+                   f"주식을 보유하지 않고 쉬어간 것으로 계산했어요.")
     if source == "real":
         if r.fx_applied:
             st.caption("💱 미국 주식(USD) 가격에 월별 원/달러 환율을 반영해 원화 환산 수익률로 계산했어요.")
@@ -155,6 +168,16 @@ elif ss.step == "backtest":
     fig.add_scatter(x=r.dca_curve.index, y=r.dca_curve, name="평가액",
                     line=dict(color="#4f6ef7", width=3),
                     fill="tonexty", fillcolor="rgba(79,110,247,0.08)")
+    if r.regime_curve is not None:
+        in_rec, start = False, None
+        for d, reg in r.regime_curve.items():
+            if reg == "Recession" and not in_rec:
+                in_rec, start = True, d
+            elif reg != "Recession" and in_rec:
+                fig.add_vrect(x0=start, x1=d, fillcolor="gray", opacity=0.15, line_width=0)
+                in_rec = False
+        if in_rec:
+            fig.add_vrect(x0=start, x1=r.regime_curve.index[-1], fillcolor="gray", opacity=0.15, line_width=0)
     fig.update_layout(
         template=None, height=280, margin=dict(l=0, r=0, t=8, b=0),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
