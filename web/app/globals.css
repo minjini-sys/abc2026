@@ -1,0 +1,157 @@
+@import "tailwindcss";
+/* 폰트는 CSS @import 대신 layout.tsx의 <link>로 로드한다
+   (Tailwind v4의 @import "tailwindcss" 확장 이후 위치하면 "@import must precede
+   all rules" 오류가 난다). */
+
+/* ── AI 퀀트 메이커 디자인 토큰 (cinematic-modern-ui) ──────────────
+   브랜드 컬러는 기존 승인된 blue→violet 계열을 유지하되, 더 깊고
+   시네마틱하게 확장했다. 참고 채널의 팔레트를 그대로 쓰지 않았다. */
+:root {
+  --background: #f7f8fc;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+
+  --foreground: #0f1222;
+  --muted-foreground: #565b6e;
+  --subtle-foreground: #8a8fa3;
+
+  --primary: #4f6ef7;
+  --primary-hover: #3f5ce0;
+  --primary-foreground: #ffffff;
+  --accent: #7c5cf0;
+
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --focus: #2563eb;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.12);
+  --shadow-glow: 0 0 48px rgba(79, 110, 247, 0.18);
+
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+
+  --font-display: "Inter", "Pretendard Variable", -apple-system, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #05060a;
+    --surface: #0d0f18;
+    --surface-elevated: #12151f;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+
+    --foreground: #f5f6fa;
+    --muted-foreground: #9498ab;
+    --subtle-foreground: #5c6178;
+
+    --primary: #5b7cfa;
+    --primary-hover: #7191ff;
+    --primary-foreground: #ffffff;
+    --accent: #a78bfa;
+
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --focus: #7dd3fc;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.45);
+    --shadow-glow: 0 0 56px rgba(91, 124, 250, 0.28);
+  }
+}
+
+/* 사용자가 명시적으로 테마를 고르면 시스템 설정보다 우선한다 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #05060a; --surface: #0d0f18; --surface-elevated: #12151f;
+  --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+  --foreground: #f5f6fa; --muted-foreground: #9498ab; --subtle-foreground: #5c6178;
+  --primary: #5b7cfa; --primary-hover: #7191ff; --primary-foreground: #ffffff; --accent: #a78bfa;
+  --success: #22c55e; --danger: #ef4444; --warning: #f59e0b; --focus: #7dd3fc;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-md: 0 8px 24px rgba(0,0,0,0.35);
+  --shadow-lg: 0 24px 64px rgba(0,0,0,0.45); --shadow-glow: 0 0 56px rgba(91,124,250,0.28);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f7f8fc; --surface: #ffffff; --surface-elevated: #ffffff;
+  --border: rgba(15,23,42,0.08); --border-strong: rgba(15,23,42,0.14);
+  --foreground: #0f1222; --muted-foreground: #565b6e; --subtle-foreground: #8a8fa3;
+  --primary: #4f6ef7; --primary-hover: #3f5ce0; --primary-foreground: #ffffff; --accent: #7c5cf0;
+  --success: #16a34a; --danger: #dc2626; --warning: #d97706; --focus: #2563eb;
+  --shadow-sm: 0 1px 2px rgba(15,23,42,0.06); --shadow-md: 0 8px 24px rgba(15,23,42,0.08);
+  --shadow-lg: 0 24px 64px rgba(15,23,42,0.12); --shadow-glow: 0 0 48px rgba(79,110,247,0.18);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-focus: var(--focus);
+  --radius-token-sm: var(--radius-sm);
+  --radius-token-md: var(--radius-md);
+  --radius-token-lg: var(--radius-lg);
+  --radius-token-xl: var(--radius-xl);
+  --font-sans: var(--font-display);
+}
+
+* { border-color: var(--border); }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-display);
+}
+
+::selection { background: color-mix(in srgb, var(--primary) 30%, transparent); }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--primary), var(--accent) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gradient-cta {
+  background: linear-gradient(135deg, var(--primary), var(--accent) 85%);
+}
+
+.glass {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

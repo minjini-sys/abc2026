@@ -2,9 +2,10 @@
 anthropic==0.120.2
 numpy==2.5.1
 pandas==3.0.5
-plotly==6.9.0
 pyarrow==24.0.0
 requests==2.34.2
-streamlit==1.60.0
+fastapi==0.141.1
+uvicorn==0.52.0
+pydantic==2.13.4
 
 
