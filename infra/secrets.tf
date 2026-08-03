@@ -12,5 +12,7 @@ resource "aws_secretsmanager_secret_version" "api_keys" {
     FMP_API_KEY       = var.fmp_api_key
     FRED_API_KEY      = var.fred_api_key
     ANTHROPIC_API_KEY = var.anthropic_api_key
+    DATABASE_URL      = local.database_url
+    JWT_SECRET        = var.jwt_secret
   })
 }

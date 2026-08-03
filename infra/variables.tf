@@ -62,6 +62,12 @@ variable "anthropic_api_key" {
   sensitive   = true
 }
 
+variable "jwt_secret" {
+  description = "로그인 JWT 서명 키. 반드시 무작위 긴 문자열로(예: `openssl rand -hex 32`) — 유출되면 누구나 토큰을 위조할 수 있다."
+  type        = string
+  sensitive   = true
+}
+
 variable "api_image_tag" {
   description = "ECR api 리포지토리에서 배포할 이미지 태그"
   type        = string

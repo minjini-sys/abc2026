@@ -11,9 +11,10 @@ from pathlib import Path
 from typing import Literal
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, Field
+from sqlalchemy.orm import Session
 
 APP_DIR = Path(__file__).resolve().parent.parent / "app"
 sys.path.insert(0, str(APP_DIR))
@@ -29,11 +30,16 @@ if _ENV_PATH.exists():
             _k, _v = _line.split("=", 1)
             os.environ.setdefault(_k.strip(), _v.strip())
 
+from core.auth import create_access_token, get_current_user, hash_password, verify_password  # noqa: E402
 from core.backtest import run_backtest  # noqa: E402
+from core.db import get_db, init_db  # noqa: E402
 from core.explain import explain_result  # noqa: E402
 from core.factor_lab import add_derived_factors  # noqa: E402
 from core.interview import INTERVIEW_QUESTIONS, generate_hypotheses  # noqa: E402
-from core.live_tracker import can_track, list_trackings, refresh_tracking, start_tracking  # noqa: E402
+from core.live_tracker import (  # noqa: E402
+    can_track, delete_tracking, list_trackings, refresh_tracking, start_tracking,
+)
+from core.models import User, UserTracking  # noqa: E402
 from core.schema import Hypothesis, parse_hypotheses  # noqa: E402
 
 DATA_DIR = APP_DIR / "data"
@@ -49,6 +55,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+init_db()  # users/user_trackings 테이블이 없으면 생성 (SQLite 로컬 개발 / RDS Postgres 배포 둘 다)
 
 _panel_cache: dict[str, tuple[pd.DataFrame, str]] = {}
 
@@ -148,6 +156,27 @@ class TrackingStartRequest(BaseModel):
     monthly_krw: int = 100_000
 
 
+class SignupRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8)
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class UserOut(BaseModel):
+    id: int
+    email: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
+
+
 def _to_hyp(h: HypothesisIn) -> Hypothesis:
     return Hypothesis(**h.model_dump())
 
@@ -162,6 +191,33 @@ def _factor_names(used_factors: dict[str, float]) -> dict[str, str]:
 @app.get("/api/interview/questions")
 def get_questions():
     return INTERVIEW_QUESTIONS
+
+
+# ── 인증 ────────────────────────────────────────────────────────
+# 로그아웃은 별도 엔드포인트가 없다 — JWT는 무상태라 클라이언트가 토큰을 버리면 끝이다.
+
+@app.post("/api/auth/signup", response_model=TokenResponse)
+def signup(req: SignupRequest, db: Session = Depends(get_db)):
+    if db.query(User).filter(User.email == req.email).first():
+        raise HTTPException(400, "이미 가입된 이메일입니다")
+    user = User(email=req.email, password_hash=hash_password(req.password))
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return TokenResponse(access_token=create_access_token(user.id), user=UserOut(id=user.id, email=user.email))
+
+
+@app.post("/api/auth/login", response_model=TokenResponse)
+def login(req: LoginRequest, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == req.email).first()
+    if not user or not verify_password(req.password, user.password_hash):
+        raise HTTPException(401, "이메일 또는 비밀번호가 올바르지 않습니다")
+    return TokenResponse(access_token=create_access_token(user.id), user=UserOut(id=user.id, email=user.email))
+
+
+@app.get("/api/auth/me", response_model=UserOut)
+def me(user: User = Depends(get_current_user)):
+    return UserOut(id=user.id, email=user.email)
 
 
 @app.post("/api/interview/generate", response_model=GenerateResponse)
@@ -247,18 +303,30 @@ def backtest(req: BacktestRequest):
     )
 
 
+def _get_owned_tracking(tracking_id: str, user: User, db: Session) -> UserTracking:
+    """tracking_id가 존재하지 않거나 다른 사용자 것이면 둘 다 404로 통일한다 —
+    존재 여부 자체가 남의 계정 정보를 흘리지 않도록."""
+    ut = db.query(UserTracking).filter(UserTracking.tracking_id == tracking_id).first()
+    if ut is None or ut.user_id != user.id:
+        raise HTTPException(404, "추적 기록을 찾을 수 없습니다")
+    return ut
+
+
 @app.post("/api/tracking/start")
-def tracking_start(req: TrackingStartRequest):
+def tracking_start(req: TrackingStartRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     panel, source = get_panel()
     if not can_track(source):
         raise HTTPException(400, "합성 데이터에서는 실시간 추적을 시작할 수 없습니다")
     hyp = _to_hyp(req.hypothesis)
     tracking_id = start_tracking(hyp, req.monthly_krw, panel, source)
+    db.add(UserTracking(user_id=user.id, tracking_id=tracking_id))
+    db.commit()
     return {"tracking_id": tracking_id}
 
 
 @app.get("/api/tracking/{tracking_id}")
-def tracking_status(tracking_id: str):
+def tracking_status(tracking_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    _get_owned_tracking(tracking_id, user, db)
     try:
         status = refresh_tracking(tracking_id)
     except FileNotFoundError:
@@ -279,9 +347,19 @@ def tracking_status(tracking_id: str):
     }
 
 
+@app.delete("/api/tracking/{tracking_id}")
+def tracking_delete(tracking_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    ut = _get_owned_tracking(tracking_id, user, db)
+    delete_tracking(tracking_id)
+    db.delete(ut)
+    db.commit()
+    return {"deleted": tracking_id}
+
+
 @app.get("/api/tracking")
-def tracking_list():
-    return list_trackings()
+def tracking_list(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    owned_ids = {ut.tracking_id for ut in db.query(UserTracking).filter(UserTracking.user_id == user.id).all()}
+    return [t for t in list_trackings() if t["tracking_id"] in owned_ids]
 
 
 @app.get("/api/health")

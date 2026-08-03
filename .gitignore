@@ -5,6 +5,7 @@ __pycache__/
 *.pyc
 app/data/*.parquet
 app/data/live_tracking/
+app/data/app.db
 
 .idea/
 paper/

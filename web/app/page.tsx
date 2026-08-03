@@ -6,13 +6,26 @@ import { InterviewScreen } from "@/components/screens/interview-screen";
 import { HypothesisCardsScreen } from "@/components/screens/hypothesis-cards-screen";
 import { BacktestScreen } from "@/components/screens/backtest-screen";
 import { TrackingScreen } from "@/components/screens/tracking-screen";
+import { DashboardScreen } from "@/components/screens/dashboard-screen";
+import { AuthScreen } from "@/components/auth/auth-screen";
+import { AppHeader } from "@/components/layout/app-header";
 import { LoadingState } from "@/components/states/loading-state";
 import { ErrorState } from "@/components/states/error-state";
 import { StepTransition } from "@/components/motion/page-transition";
 import { api } from "@/lib/api";
-import type { BacktestResponse, Hypothesis, InterviewQuestion, Profile, TrackingStatus } from "@/lib/types";
+import { clearToken, getToken } from "@/lib/auth";
+import type { BacktestResponse, Hypothesis, InterviewQuestion, Profile, TrackingStatus, User } from "@/lib/types";
 
-type Step = "intro" | "interview" | "generating" | "cards" | "backtest_loading" | "backtest" | "tracking";
+type Step =
+  | "intro"
+  | "interview"
+  | "generating"
+  | "cards"
+  | "backtest_loading"
+  | "backtest"
+  | "tracking"
+  | "auth"
+  | "dashboard";
 
 export default function Home() {
   const [step, setStep] = useState<Step>("intro");
@@ -26,8 +39,19 @@ export default function Home() {
   const [trackingLoading, setTrackingLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [user, setUser] = useState<User | null>(null);
+  // 로그인 화면 진입 계기: "이 화면으로 돌아가기"(뒤로가기)와 "로그인 성공 시 이어서 할 동작" 둘 다에 쓴다.
+  const [authReturnStep, setAuthReturnStep] = useState<Step>("intro");
+  const [authIntent, setAuthIntent] = useState<"track" | null>(null);
+  // 추적 화면의 "뒤로"가 백테스트로 갈지 대시보드로 갈지는 어디서 들어왔는지에 따라 다르다.
+  const [trackingReturnStep, setTrackingReturnStep] = useState<Step>("backtest");
+
   useEffect(() => {
     api.questions().then(setQuestions).catch(() => setQuestions(null));
+
+    if (getToken()) {
+      api.me().then(setUser).catch(() => clearToken());
+    }
   }, []);
 
   async function handleInterviewComplete(p: Profile) {
@@ -60,9 +84,18 @@ export default function Home() {
     }
   }
 
-  async function handleTrack() {
+  async function handleTrack(currentUser?: User) {
+    const activeUser = currentUser ?? user;
     if (!picked || !profile) return;
+    if (!activeUser) {
+      setAuthIntent("track");
+      setAuthReturnStep("backtest");
+      setStep("auth");
+      return;
+    }
+    setTrackingReturnStep("backtest");
     setStep("tracking");
+    setTrackingStatus(null);
     setTrackingLoading(true);
     setError(null);
     try {
@@ -76,6 +109,37 @@ export default function Home() {
     }
   }
 
+  async function handleOpenTracking(trackingId: string) {
+    setTrackingReturnStep("dashboard");
+    setStep("tracking");
+    setTrackingStatus(null);
+    setTrackingLoading(true);
+    setError(null);
+    try {
+      setTrackingStatus(await api.trackingStatus(trackingId));
+    } catch {
+      setError("실시간 시세를 불러오지 못했어요.");
+    } finally {
+      setTrackingLoading(false);
+    }
+  }
+
+  function handleAuthenticated(u: User) {
+    setUser(u);
+    if (authIntent === "track") {
+      setAuthIntent(null);
+      handleTrack(u);
+    } else {
+      setStep(authReturnStep);
+    }
+  }
+
+  function handleLogout() {
+    clearToken();
+    setUser(null);
+    setStep("intro");
+  }
+
   function restart() {
     setStep("intro");
     setProfile(null);
@@ -86,64 +150,86 @@ export default function Home() {
   }
 
   return (
-    <StepTransition stepKey={step}>
-      <>
-        {step === "intro" && <HeroSection onStart={() => setStep("interview")} />}
+    <>
+      {step !== "auth" && (
+        <AppHeader
+          user={user}
+          onLogout={handleLogout}
+          onDashboard={() => setStep("dashboard")}
+          onLogin={() => {
+            setAuthReturnStep(step);
+            setStep("auth");
+          }}
+        />
+      )}
 
-        {step === "interview" && (
-          <InterviewScreen questions={questions} onComplete={handleInterviewComplete} onBack={() => setStep("intro")} />
-        )}
+      <StepTransition stepKey={step}>
+        <>
+          {step === "intro" && <HeroSection onStart={() => setStep("interview")} />}
 
-        {step === "generating" && (
-          <section className="mx-auto min-h-[100svh] max-w-xl px-6 py-12">
-            <LoadingState label="성향에 맞는 투자 가설을 만들고 있어요" />
-          </section>
-        )}
+          {step === "interview" && (
+            <InterviewScreen questions={questions} onComplete={handleInterviewComplete} onBack={() => setStep("intro")} />
+          )}
 
-        {step === "cards" && profile && (
-          <HypothesisCardsScreen
-            profile={profile}
-            hypotheses={hypotheses}
-            warnings={warnings}
-            onPick={handlePick}
-            onBack={() => setStep("interview")}
-          />
-        )}
+          {step === "generating" && (
+            <section className="mx-auto min-h-[100svh] max-w-xl px-6 py-12">
+              <LoadingState label="성향에 맞는 투자 가설을 만들고 있어요" />
+            </section>
+          )}
 
-        {step === "backtest_loading" && (
-          <section className="mx-auto min-h-[100svh] max-w-xl px-6 py-12">
-            <LoadingState label="과거 데이터로 검증하는 중..." />
-          </section>
-        )}
+          {step === "cards" && profile && (
+            <HypothesisCardsScreen
+              profile={profile}
+              hypotheses={hypotheses}
+              warnings={warnings}
+              onPick={handlePick}
+              onBack={() => setStep("interview")}
+            />
+          )}
 
-        {step === "backtest" && picked && backtestResult && profile && (
-          <BacktestScreen
-            hypothesis={picked}
-            result={backtestResult}
-            monthlyKrw={profile.monthly_amount_krw}
-            onBack={() => setStep("cards")}
-            onRestart={restart}
-            onTrack={handleTrack}
-            canTrack={backtestResult.data_source === "real"}
-          />
-        )}
+          {step === "backtest_loading" && (
+            <section className="mx-auto min-h-[100svh] max-w-xl px-6 py-12">
+              <LoadingState label="과거 데이터로 검증하는 중..." />
+            </section>
+          )}
 
-        {step === "tracking" && (
-          <TrackingScreen
-            status={trackingStatus}
-            loading={trackingLoading}
-            error={error}
-            onBack={() => setStep("backtest")}
-            onRetry={handleTrack}
-          />
-        )}
+          {step === "backtest" && picked && backtestResult && profile && (
+            <BacktestScreen
+              hypothesis={picked}
+              result={backtestResult}
+              monthlyKrw={profile.monthly_amount_krw}
+              onBack={() => setStep("cards")}
+              onRestart={restart}
+              onTrack={() => handleTrack()}
+              canTrack={backtestResult.data_source === "real"}
+            />
+          )}
 
-        {error && step !== "tracking" && (
-          <div className="mx-auto max-w-xl px-6 pb-12">
-            <ErrorState message={error} />
-          </div>
-        )}
-      </>
-    </StepTransition>
+          {step === "tracking" && (
+            <TrackingScreen
+              status={trackingStatus}
+              loading={trackingLoading}
+              error={error}
+              onBack={() => setStep(trackingReturnStep)}
+              onRetry={() => handleTrack()}
+            />
+          )}
+
+          {step === "dashboard" && (
+            <DashboardScreen onOpenTracking={handleOpenTracking} onStartNew={() => setStep("interview")} />
+          )}
+
+          {step === "auth" && (
+            <AuthScreen onAuthenticated={handleAuthenticated} onBack={() => setStep(authReturnStep)} />
+          )}
+
+          {error && step !== "tracking" && (
+            <div className="mx-auto max-w-xl px-6 pb-12">
+              <ErrorState message={error} />
+            </div>
+          )}
+        </>
+      </StepTransition>
+    </>
   );
 }

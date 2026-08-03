@@ -84,6 +84,24 @@ export interface TrackingStatus {
   return_curve: { date: string; value: number }[];
 }
 
+export interface User {
+  id: number;
+  email: string;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  token_type: string;
+  user: User;
+}
+
+export interface TrackingSummary {
+  tracking_id: string;
+  nickname: string;
+  started_at: string;
+  elapsed_days: number;
+}
+
 export interface InterviewQuestionOption {
   0: string;
   1: string | number;

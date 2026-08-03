@@ -6,6 +6,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
   }
 
   # 기본은 로컬 state다 (별도 S3 버킷/DynamoDB 락 테이블을 먼저 만들어야 하는 닭-달걀 문제를

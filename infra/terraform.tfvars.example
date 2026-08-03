@@ -28,3 +28,7 @@ manage_domain_registration = false
 fmp_api_key       = "여기에_FMP_API_KEY"
 fred_api_key      = "여기에_FRED_API_KEY"
 anthropic_api_key = "여기에_ANTHROPIC_API_KEY"
+
+# 로그인 JWT 서명 키 — 절대 짧은 문자열/사전 단어 쓰지 말 것. 터미널에서 아래처럼 생성:
+#   openssl rand -hex 32
+jwt_secret = "여기에_openssl_rand_hex_32_결과"

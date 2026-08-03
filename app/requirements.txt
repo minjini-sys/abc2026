@@ -7,5 +7,10 @@ requests==2.34.2
 fastapi==0.141.1
 uvicorn==0.52.0
 pydantic==2.13.4
+sqlalchemy==2.0.51
+bcrypt==5.0.0
+pyjwt==2.13.0
+psycopg2-binary==2.9.12
+email-validator==2.3.0
 
 

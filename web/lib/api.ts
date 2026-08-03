@@ -1,4 +1,6 @@
+import { getToken } from "./auth";
 import type {
+  AuthResponse,
   BacktestResponse,
   DataInfo,
   GenerateResponse,
@@ -6,22 +8,35 @@ import type {
   InterviewQuestion,
   Profile,
   TrackingStatus,
+  TrackingSummary,
+  User,
 } from "./types";
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+function authHeaders(): Record<string, string> {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+async function post<T>(path: string, body: unknown, auth = false): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(auth ? authHeaders() : {}) },
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`${path} 실패 (${res.status})`);
   return res.json();
 }
 
-async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}`);
+async function get<T>(path: string, auth = false): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, { headers: auth ? authHeaders() : {} });
+  if (!res.ok) throw new Error(`${path} 실패 (${res.status})`);
+  return res.json();
+}
+
+async function del<T>(path: string): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, { method: "DELETE", headers: authHeaders() });
   if (!res.ok) throw new Error(`${path} 실패 (${res.status})`);
   return res.json();
 }
@@ -32,7 +47,14 @@ export const api = {
   generate: (profile: Profile) => post<GenerateResponse>("/api/interview/generate", profile),
   backtest: (hypothesis: Hypothesis, monthlyKrw: number) =>
     post<BacktestResponse>("/api/backtest/run", { hypothesis, monthly_krw: monthlyKrw }),
+
+  signup: (email: string, password: string) => post<AuthResponse>("/api/auth/signup", { email, password }),
+  login: (email: string, password: string) => post<AuthResponse>("/api/auth/login", { email, password }),
+  me: () => get<User>("/api/auth/me", true),
+
   trackingStart: (hypothesis: Hypothesis, monthlyKrw: number) =>
-    post<{ tracking_id: string }>("/api/tracking/start", { hypothesis, monthly_krw: monthlyKrw }),
-  trackingStatus: (id: string) => get<TrackingStatus>(`/api/tracking/${id}`),
+    post<{ tracking_id: string }>("/api/tracking/start", { hypothesis, monthly_krw: monthlyKrw }, true),
+  trackingStatus: (id: string) => get<TrackingStatus>(`/api/tracking/${id}`, true),
+  trackingList: () => get<TrackingSummary[]>("/api/tracking", true),
+  trackingDelete: (id: string) => del<{ deleted: string }>(`/api/tracking/${id}`),
 };

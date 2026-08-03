@@ -234,6 +234,12 @@ def refresh_tracking(tracking_id: str) -> TrackingStatus:
     )
 
 
+def delete_tracking(tracking_id: str) -> None:
+    """추적 기록 파일을 삭제한다. 이미 없으면 조용히 넘어간다(멱등)."""
+    path = TRACK_DIR / f"{tracking_id}.json"
+    path.unlink(missing_ok=True)
+
+
 def list_trackings() -> list[dict]:
     """저장된 모든 추적 기록의 요약 목록."""
     if not TRACK_DIR.exists():
@@ -241,9 +247,11 @@ def list_trackings() -> list[dict]:
     out = []
     for p in sorted(TRACK_DIR.glob("*.json"), reverse=True):
         record = json.loads(p.read_text(encoding="utf-8"))
+        started = datetime.strptime(record["started_at"], "%Y-%m-%d").date()
         out.append({
             "tracking_id": record["tracking_id"],
             "nickname": record["nickname"],
             "started_at": record["started_at"],
+            "elapsed_days": max(0, (date.today() - started).days),
         })
     return out

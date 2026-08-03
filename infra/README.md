@@ -73,9 +73,8 @@ bash infra/scripts/deploy.sh
 - **API 태스크는 반드시 1개(`api_desired_count = 1`)로 유지.** 실시간 추적 기록이 아직
   파일 기반(EFS 위 JSON)이라 여러 태스크가 동시에 같은 파일을 쓰면 꼬일 수 있다. 로그인
   붙이면서 실제 DB(RDS/DynamoDB)로 옮기는 게 맞는 다음 작업이다.
-- **RDS는 아직 안 만들었다.** 지금 기능(인터뷰→가설→백테스트→추적)엔 DB가 필요 없어서
-  비용을 아꼈다. 로그인/다중 계정 추적 기능을 만들 때 이 Terraform에 RDS(또는 DynamoDB)를
-  추가하면 된다.
+- **RDS(Postgres, db.t4g.micro)를 추가했다** — 로그인 사용자 + "누구의 추적인지" 매핑만
+  저장한다. 추적 자체의 시세/보유종목 데이터는 여전히 EFS 위 JSON 파일이다(위 항목 참고).
 - **비용 발생 리소스**: NAT Gateway(시간당 + 트래픽), ALB(시간당 + LCU), Fargate 태스크
   2개(vCPU/메모리 시간당), EFS(저장용량), Route53 hosted zone(월 $0.50), 도메인 등록(연 단위).
   안 쓸 때는 `terraform destroy`로 내리는 걸 고려할 것 (도메인 등록 리소스는 destroy해도

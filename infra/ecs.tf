@@ -117,6 +117,8 @@ resource "aws_ecs_task_definition" "api" {
       { name = "FMP_API_KEY", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:FMP_API_KEY::" },
       { name = "FRED_API_KEY", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:FRED_API_KEY::" },
       { name = "ANTHROPIC_API_KEY", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:ANTHROPIC_API_KEY::" },
+      { name = "DATABASE_URL", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:DATABASE_URL::" },
+      { name = "JWT_SECRET", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:JWT_SECRET::" },
     ]
     logConfiguration = {
       logDriver = "awslogs"
