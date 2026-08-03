@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .schema import Hypothesis, parse_hypotheses
 
-MODEL = "claude-opus-5"
+MODEL = "claude-sonnet-5"
 _PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts" / "quant-hypothesis-generator"
 _RECS_PATH = Path(__file__).resolve().parents[1] / "data" / "factor_recs.json"
 
