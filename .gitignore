@@ -13,3 +13,11 @@ paper/
 # 저장소에 올리지 않는다. 앱의 LLM이 실제로 쓰는 프롬프트는 app/prompts/ 아래에 있고,
 # 그건 커밋 대상이다.
 .claude/
+
+# Terraform — state와 실제 값이 든 tfvars는 민감정보라 커밋하지 않는다.
+# .terraform.lock.hcl은 provider 버전 고정용이라 반대로 커밋 대상이다 (제외하지 않음).
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/terraform.tfvars
+infra/*.tfplan
