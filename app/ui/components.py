@@ -22,6 +22,13 @@ def header(eyebrow: str, title_plain: str, title_grad: str, subtitle: str = ""):
     )
 
 
+def section_label(text: str):
+    st.markdown(
+        f'<p class="eyebrow animate-in" style="margin-top: var(--sp-6);">{html.escape(text)}</p>',
+        unsafe_allow_html=True,
+    )
+
+
 def factor_chips(used_factors: dict[str, float]) -> str:
     chips = []
     for key, w in used_factors.items():

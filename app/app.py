@@ -10,12 +10,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pandas as pd
 import plotly.graph_objects as pgo
 import streamlit as st
+import streamlit.components.v1 as tv_components
 
 from core.backtest import run_backtest
 from core.explain import explain_result
 from core.interview import INTERVIEW_QUESTIONS, generate_hypotheses
 from core.live_tracker import can_track, list_trackings, refresh_tracking, start_tracking
 from ui import components as ui
+from ui import tradingview as tv
 from ui.theme import inject
 
 st.set_page_config(page_title="AI 퀀트 메이커", page_icon="🃏", layout="centered")
@@ -30,10 +32,15 @@ REGIME_DATA = DATA_DIR / "regime.parquet"
 
 @st.cache_data
 def load_panel():
-    """실데이터(FMP)가 있으면 우선 사용, 없으면 합성 데이터로 폴백."""
+    """실데이터(FMP)가 있으면 우선 사용, 없으면 합성 데이터로 폴백.
+
+    가격 파생 팩터(모멘텀·변동성)는 로드 시점에 close에서 계산해 추가한다.
+    """
+    from core.factor_lab import add_derived_factors
+
     if REAL_DATA.exists():
-        return pd.read_parquet(REAL_DATA), "real"
-    return pd.read_parquet(SYNTHETIC_DATA), "synthetic"
+        return add_derived_factors(pd.read_parquet(REAL_DATA)), "real"
+    return add_derived_factors(pd.read_parquet(SYNTHETIC_DATA)), "synthetic"
 
 
 @st.cache_data
@@ -191,6 +198,13 @@ elif ss.step == "backtest":
     st.markdown('<div class="card animate-in"><p style="color:var(--text-hi); font-weight:700; margin-bottom:8px;">🤖 AI 선생님의 해석</p><p>'
                 + explain_result(h, r, monthly).replace("\n", "<br>")
                 + "</p></div>", unsafe_allow_html=True)
+
+    if len(r.holdings_last) > 0:
+        ui.section_label("📈 이 규칙이 지금 고른 종목의 실시간 시세")
+        st.caption("TradingView 무료 위젯 · 매수 추천이 아닌 시세 참고용")
+        for sym, weight in list(r.holdings_last.items())[:5]:
+            st.markdown(f"**{sym}** · 비중 {weight:.1f}%")
+            tv_components.html(tv.mini_widget_html(sym), height=180)
 
     if can_track(source):
         st.caption("아래 버튼을 누르면 지금 시점 기준으로 이 규칙이 고른 종목을 기록해두고, "

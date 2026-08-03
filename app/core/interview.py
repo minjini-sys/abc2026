@@ -1,7 +1,8 @@
 """① 인터뷰·가설 생성기 — Claude API.
 
-quant-hypothesis-generator 스킬(.claude/skills)을 시스템 프롬프트로 사용한다.
-스킬 파일이 곧 단일 진실 소스 — 스킬을 고치면 앱도 같이 좋아진다.
+app/prompts/quant-hypothesis-generator/ 의 프롬프트를 시스템 프롬프트로 사용한다.
+이 폴더가 곧 단일 진실 소스이며, .claude/skills/quant-hypothesis-generator는 여기를
+가리키는 포인터일 뿐이다(Claude Code 개발 편의용, 저장소에는 올리지 않음).
 ANTHROPIC_API_KEY가 없으면 규칙 기반 폴백으로 동작해 데모가 죽지 않는다.
 """
 import json
@@ -11,9 +12,10 @@ from pathlib import Path
 from .schema import Hypothesis, parse_hypotheses
 
 MODEL = "claude-opus-5"
-_SKILL_DIR = Path(__file__).resolve().parents[2] / ".claude" / "skills" / "quant-hypothesis-generator"
+_PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts" / "quant-hypothesis-generator"
+_RECS_PATH = Path(__file__).resolve().parents[1] / "data" / "factor_recs.json"
 
-# UI가 렌더링하는 인터뷰 질문 (스킬 1단계와 동일)
+# UI가 렌더링하는 인터뷰 질문 (프롬프트 1단계와 동일)
 INTERVIEW_QUESTIONS = [
     {"key": "monthly_amount_krw", "q": "한 달에 얼마 정도 투자할 수 있어요?",
      "options": [("5만원", 50_000), ("10만원", 100_000), ("30만원", 300_000), ("50만원 이상", 500_000)]},
@@ -30,12 +32,21 @@ INTERVIEW_QUESTIONS = [
 ]
 
 
+def _load_factor_recs() -> dict | None:
+    if not _RECS_PATH.exists():
+        return None
+    try:
+        return json.loads(_RECS_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return None
+
+
 def _system_prompt() -> str:
     parts = []
-    for name in ["SKILL.md", "references/factor-glossary.md", "references/output-format.md"]:
-        parts.append((_SKILL_DIR / name).read_text(encoding="utf-8"))
+    for name in ["prompt.md", "factor-glossary.md", "output-format.md"]:
+        parts.append((_PROMPT_DIR / name).read_text(encoding="utf-8"))
     return (
-        "당신은 아래 스킬 정의를 그대로 따르는 퀀트 투자 가설 생성기다.\n"
+        "당신은 아래 지침을 그대로 따르는 퀀트 투자 가설 생성기다.\n"
         "사용자 프로필이 JSON으로 주어지면 인터뷰는 생략하고(이미 완료됨) 바로 2단계(가설 생성)와 "
         "3단계(출력)를 수행한다. 마크다운 카드 3장과 마지막에 ```json 코드블록 하나를 출력한다.\n\n"
         + "\n\n---\n\n".join(parts)
@@ -54,18 +65,30 @@ def _extract_json(text: str) -> dict | None:
 
 def generate_hypotheses(profile: dict) -> tuple[str, list[Hypothesis], list[str]]:
     """프로필 → (마크다운 카드, 검증된 가설 목록, 경고). API 불가 시 규칙 기반 폴백."""
+    recs = _load_factor_recs()
     try:
-        return _generate_via_claude(profile)
+        return _generate_via_claude(profile, recs)
     except Exception as e:  # 키 없음, 네트워크 오류 등 — 데모는 계속되어야 한다
-        md, hyps = _rule_based_fallback(profile)
+        md, hyps = _rule_based_fallback(profile, recs)
         return md, hyps, [f"오프라인 모드(규칙 기반)로 생성됨: {type(e).__name__}"]
 
 
-def _generate_via_claude(profile: dict) -> tuple[str, list[Hypothesis], list[str]]:
+def _generate_via_claude(profile: dict, recs: dict | None) -> tuple[str, list[Hypothesis], list[str]]:
     import anthropic
 
     client = anthropic.Anthropic()
     user_msg = "사용자 프로필:\n```json\n" + json.dumps(profile, ensure_ascii=False, indent=2) + "\n```"
+    risk = profile.get("risk_tolerance", "medium")
+    if recs and risk in recs.get("combos", {}):
+        user_msg += (
+            "\n\n최신 IC 분석 결과 (성향에 맞는 부분만 발췌, 가설 A의 출발점으로 사용):\n"
+            "```json\n" + json.dumps({
+                "universe": recs["universe"],
+                "current_regime": recs.get("current_regime"),
+                "caveat": recs["caveat"],
+                "recommended_for_this_risk_tolerance": recs["combos"][risk],
+            }, ensure_ascii=False, indent=2) + "\n```"
+        )
     warnings: list[str] = []
 
     for attempt in range(2):
@@ -95,8 +118,12 @@ def _generate_via_claude(profile: dict) -> tuple[str, list[Hypothesis], list[str
     raise RuntimeError("LLM 출력이 2회 연속 검증 실패")
 
 
-def _rule_based_fallback(profile: dict) -> tuple[str, list[Hypothesis]]:
-    """API 없이도 동작하는 성향별 기본 조합 (factor-glossary 가이드 기반)."""
+def _rule_based_fallback(profile: dict, recs: dict | None = None) -> tuple[str, list[Hypothesis]]:
+    """API 없이도 동작하는 성향별 기본 조합.
+
+    factor_recs.json(IC 분석 결과)가 있으면 가설 A를 그 추천으로 대체한다 —
+    LLM이 죽어도 데이터 기반 추천의 이점은 유지된다.
+    """
     risk = profile.get("risk_tolerance", "low")
     interests = profile.get("interests", [])
     small = profile.get("monthly_amount_krw", 100_000) <= 100_000
@@ -109,12 +136,34 @@ def _rule_based_fallback(profile: dict) -> tuple[str, list[Hypothesis]]:
     if "dividend" in interests:
         base = {**base, "freeCashFlow": 1.5}
 
+    hyp_a_nickname = "나에게 맞는 기본 조합"
+    hyp_a_hypothesis = "성향에 맞춘 팩터 조합은 시장 평균 대비 안정적인 성과를 낼 것이다"
+    hyp_a_intuition = "장사 잘 되는 가게를 합리적인 가격에 사는 것"
+    hyp_a_risk = ["시장 전체 급락 시 함께 하락할 수 있음 (예: 2020년 3월, 2022년)"]
+    ic_note = None
+
+    combo = (recs or {}).get("combos", {}).get(risk)
+    if combo and combo.get("used_factors"):
+        base = combo["used_factors"]
+        names = " · ".join(combo.get("factor_names", {}).values()) or "선택된 팩터"
+        hyp_a_nickname = f"데이터가 고른 조합 ({names})"
+        bt = combo.get("backtest_insample", {})
+        hyp_a_hypothesis = (
+            f"과거 데이터에서 예측력이 확인된 {names} 조합은 앞으로도 어느 정도 통할 것이다"
+        )
+        hyp_a_intuition = "여러 지표 중 실제로 '다음 달 잘 오른 종목'을 잘 맞혔던 것만 골라 썼어요"
+        hyp_a_risk = [
+            f"과거 데이터 기준 CAGR {bt.get('cagr_pct', '?')}%, 최대낙폭 {bt.get('mdd_pct', '?')}%였지만, "
+            "이건 그 데이터에 가장 잘 맞는 조합을 고른 것이라 미래 성과는 이보다 낮을 수 있음",
+        ]
+        ic_note = combo.get("reasons", [])
+
     hyps = [
-        Hypothesis(id="A", nickname="나에게 맞는 기본 조합",
-                   hypothesis="성향에 맞춘 팩터 조합은 시장 평균 대비 안정적인 성과를 낼 것이다",
-                   intuition="장사 잘 되는 가게를 합리적인 가격에 사는 것",
+        Hypothesis(id="A", nickname=hyp_a_nickname,
+                   hypothesis=hyp_a_hypothesis,
+                   intuition=hyp_a_intuition,
                    used_factors=base,
-                   risk_scenarios=["시장 전체 급락 시 함께 하락할 수 있음 (예: 2020년 3월, 2022년)"],
+                   risk_scenarios=hyp_a_risk,
                    counter_argument="알려진 팩터는 이미 가격에 반영되어 있을 수 있다",
                    fit="best_match", top_n=300, n_select=8 if small else 10),
         Hypothesis(id="B", nickname="덜 벌어도 덜 잃기",
@@ -137,5 +186,7 @@ def _rule_based_fallback(profile: dict) -> tuple[str, list[Hypothesis]]:
         f"**이럴 때 아플 수 있어요**: {h.risk_scenarios[0]}\n\n**만약 틀렸다면**: {h.counter_argument}"
         for h in hyps
     )
+    if ic_note:
+        md = "> 가설 A는 실제 시장 데이터의 IC(예측력) 분석 결과를 반영했어요.\n\n" + md
     md += "\n\n> ⚠️ 이 내용은 교육 목적의 가설이며 투자 권유가 아닙니다."
     return md, hyps

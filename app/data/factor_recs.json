@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-08-03",
+  "universe": {
+    "source": "FMP",
+    "n_symbols": 25,
+    "start": "2021-08-31",
+    "end": "2026-07-31"
+  },
+  "current_regime": "Expansion",
+  "caveat": "이 조합은 위 기간의 과거 데이터에서 선택·평가된 인-샘플 결과로, 미래 성과는 이보다 낮을 가능성이 크다. 소규모 유니버스라 IC는 참고 신호다.",
+  "combos": {
+    "low": {
+      "used_factors": {
+        "evToEBITDA": -2.0,
+        "priceToEarningsRatio": -1.0
+      },
+      "factor_names": {
+        "evToEBITDA": "EV/EBITDA",
+        "priceToEarningsRatio": "PER"
+      },
+      "reasons": [
+        "EV/EBITDA: 평균 IC +0.028, ICIR +0.10, 적중률 58% (55개월) → 채택",
+        "PER: EV/EBITDA와(과) IC 상관 +0.74로 역할이 겹쳐 제외",
+        "PBR: EV/EBITDA와(과) IC 상관 +0.68로 역할이 겹쳐 제외",
+        "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
+        "12-1개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
+        "PER: 평균 IC +0.017, ICIR +0.06, 적중률 53% (55개월) → 채택 (상관 기준 완화 후 보충 채택)"
+      ],
+      "backtest_insample": {
+        "cagr_pct": 21.6,
+        "mdd_pct": -10.1,
+        "sharpe": 1.46
+      }
+    },
+    "medium": {
+      "used_factors": {
+        "evToEBITDA": -2.0,
+        "momentum_6m": 1.0
+      },
+      "factor_names": {
+        "evToEBITDA": "EV/EBITDA",
+        "momentum_6m": "6개월 모멘텀"
+      },
+      "reasons": [
+        "EV/EBITDA: 평균 IC +0.028, ICIR +0.10, 적중률 58% (55개월) → 채택",
+        "PER: EV/EBITDA와(과) IC 상관 +0.74로 역할이 겹쳐 제외",
+        "PBR: EV/EBITDA와(과) IC 상관 +0.68로 역할이 겹쳐 제외",
+        "6개월 모멘텀: 평균 IC +0.014, ICIR +0.05, 적중률 59% (49개월) → 채택",
+        "12-1개월 모멘텀: 6개월 모멘텀와(과) IC 상관 +0.70로 역할이 겹쳐 제외"
+      ],
+      "backtest_insample": {
+        "cagr_pct": 25.6,
+        "mdd_pct": -9.0,
+        "sharpe": 1.64
+      }
+    },
+    "high": {
+      "used_factors": {
+        "momentum_6m": 2.0,
+        "evToEBITDA": -1.0
+      },
+      "factor_names": {
+        "momentum_6m": "6개월 모멘텀",
+        "evToEBITDA": "EV/EBITDA"
+      },
+      "reasons": [
+        "6개월 모멘텀: 평균 IC +0.014, ICIR +0.05, 적중률 59% (49개월) → 채택",
+        "12-1개월 모멘텀: 6개월 모멘텀와(과) IC 상관 +0.70로 역할이 겹쳐 제외",
+        "EV/EBITDA: 평균 IC +0.028, ICIR +0.10, 적중률 58% (55개월) → 채택",
+        "PER: EV/EBITDA와(과) IC 상관 +0.74로 역할이 겹쳐 제외",
+        "PBR: EV/EBITDA와(과) IC 상관 +0.68로 역할이 겹쳐 제외"
+      ],
+      "backtest_insample": {
+        "cagr_pct": 23.5,
+        "mdd_pct": -12.2,
+        "sharpe": 1.47
+      }
+    }
+  }
+}

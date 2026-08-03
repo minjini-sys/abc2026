@@ -5,3 +5,11 @@ __pycache__/
 *.pyc
 app/data/*.parquet
 app/data/live_tracking/
+
+.idea/
+paper/
+
+# .claude/ 전체는 Claude Code 개발 편의용(코딩 어시스턴트 스킬 + 프리뷰 서버 설정)이라
+# 저장소에 올리지 않는다. 앱의 LLM이 실제로 쓰는 프롬프트는 app/prompts/ 아래에 있고,
+# 그건 커밋 대상이다.
+.claude/

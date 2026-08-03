@@ -5,7 +5,9 @@ LLM 출력(used_factors 등)이 백테스트 엔진에 들어가기 전 반드�
 """
 from dataclasses import dataclass, field
 
-# 팩터 키 → (한글명, 기본 방향). FMP 컬럼명과 1:1.
+# 팩터 키 → (한글명, 기본 방향). 재무 팩터는 FMP 컬럼명과 1:1,
+# 가격 파생 팩터(momentum_*, volatility_*)는 core/factor_lab.add_derived_factors가
+# close 컬럼에서 계산해 패널에 추가한다.
 FACTOR_GLOSSARY: dict[str, tuple[str, float]] = {
     "priceToEarningsRatio": ("PER", -1.0),
     "priceToBookRatio": ("PBR", -1.0),
@@ -17,6 +19,10 @@ FACTOR_GLOSSARY: dict[str, tuple[str, float]] = {
     "epsgrowth": ("EPS 성장률", 1.0),
     "netIncomeGrowth": ("순이익 성장률", 1.0),
     "operatingIncomeGrowth": ("영업이익 성장률", 1.0),
+    # 가격 파생 팩터 (2026-07-31 factor-lab IC 검증 후 승격)
+    "momentum_12_1": ("12-1개월 모멘텀", 1.0),
+    "momentum_6m": ("6개월 모멘텀", 1.0),
+    "volatility_6m": ("6개월 변동성", -1.0),
 }
 
 MAX_ABS_WEIGHT = 3.0
