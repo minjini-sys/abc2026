@@ -32,6 +32,15 @@
   --shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.12);
   --shadow-glow: 0 0 48px rgba(79, 110, 247, 0.18);
 
+  /* 포트폴리오 도넛 차트 등 카테고리(구분) 인코딩 전용 — dataviz 스킬의 검증된
+     팔레트(CVD 안전 순서 고정, 색맹 시뮬레이션 통과)를 그대로 가져왔다. */
+  --chart-series-1: #2a78d6;
+  --chart-series-2: #eb6834;
+  --chart-series-3: #1baf7a;
+  --chart-series-4: #eda100;
+  --chart-series-5: #e87ba4;
+  --chart-series-6: #008300;
+
   --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 24px;
@@ -66,6 +75,13 @@
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
     --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.45);
     --shadow-glow: 0 0 56px rgba(91, 124, 250, 0.28);
+
+    --chart-series-1: #3987e5;
+    --chart-series-2: #d95926;
+    --chart-series-3: #199e70;
+    --chart-series-4: #c98500;
+    --chart-series-5: #d55181;
+    --chart-series-6: #008300;
   }
 }
 
@@ -79,6 +95,8 @@
   --success: #22c55e; --danger: #ef4444; --warning: #f59e0b; --focus: #7dd3fc;
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-md: 0 8px 24px rgba(0,0,0,0.35);
   --shadow-lg: 0 24px 64px rgba(0,0,0,0.45); --shadow-glow: 0 0 56px rgba(91,124,250,0.28);
+  --chart-series-1: #3987e5; --chart-series-2: #d95926; --chart-series-3: #199e70;
+  --chart-series-4: #c98500; --chart-series-5: #d55181; --chart-series-6: #008300;
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -89,6 +107,8 @@
   --success: #16a34a; --danger: #dc2626; --warning: #d97706; --focus: #2563eb;
   --shadow-sm: 0 1px 2px rgba(15,23,42,0.06); --shadow-md: 0 8px 24px rgba(15,23,42,0.08);
   --shadow-lg: 0 24px 64px rgba(15,23,42,0.12); --shadow-glow: 0 0 48px rgba(79,110,247,0.18);
+  --chart-series-1: #2a78d6; --chart-series-2: #eb6834; --chart-series-3: #1baf7a;
+  --chart-series-4: #eda100; --chart-series-5: #e87ba4; --chart-series-6: #008300;
 }
 
 @theme inline {

@@ -4,6 +4,8 @@ import { ArrowLeft } from "lucide-react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { PortfolioDonut } from "@/components/ui/portfolio-donut";
+import { TradingViewMiniWidget } from "@/components/ui/tradingview-widget";
 import { LoadingState } from "@/components/states/loading-state";
 import { ErrorState } from "@/components/states/error-state";
 import type { TrackingStatus } from "@/lib/types";
@@ -21,6 +23,8 @@ export function TrackingScreen({
   onBack: () => void;
   onRetry: () => void;
 }) {
+  const holdingEntries = status ? Object.entries(status.holdings) : [];
+
   return (
     <section className="mx-auto min-h-[100svh] max-w-xl px-6 py-12">
       <button
@@ -43,7 +47,7 @@ export function TrackingScreen({
             {status.started_at}부터 {status.elapsed_days}일째 · 실제 매수는 하지 않았습니다
           </p>
 
-          <div className="mb-4 flex gap-6">
+          <div className="mb-6 flex gap-6">
             <div>
               <p
                 className="text-2xl font-bold"
@@ -61,22 +65,57 @@ export function TrackingScreen({
             </div>
           </div>
 
-          <div className="flex flex-col gap-2">
-            {Object.entries(status.holdings).map(([symbol, h]) => (
-              <div key={symbol} className="flex items-center justify-between rounded-[var(--radius-token-sm)] bg-[var(--surface-elevated)] px-3 py-2 text-sm">
-                <span className="font-medium text-[var(--foreground)]">{symbol}</span>
-                <span className="text-[var(--subtle-foreground)]">
-                  {h.weight_pct.toFixed(1)}%{h.shares != null && ` · ${h.shares.toFixed(4)}주`}
-                </span>
-                <span style={{ color: (h.return_pct ?? 0) >= 0 ? "var(--success)" : "var(--danger)" }} className="font-semibold">
-                  {(h.return_pct ?? 0) >= 0 ? "+" : ""}{(h.return_pct ?? 0).toFixed(1)}%
-                </span>
-              </div>
-            ))}
+          {holdingEntries.length > 0 && (
+            <PortfolioDonut
+              data={holdingEntries.map(([symbol, h]) => ({
+                symbol,
+                weightPct: h.weight_pct,
+                investedKrw: (status.monthly_krw * h.weight_pct) / 100,
+              }))}
+              centerLabel="평가액"
+              centerValue={`${status.estimated_value_krw.toLocaleString()}원`}
+            />
+          )}
+
+          <div className="mt-6 flex flex-col gap-2">
+            {holdingEntries.map(([symbol, h]) => {
+              const investedKrw = Math.round((status.monthly_krw * h.weight_pct) / 100);
+              return (
+                <div
+                  key={symbol}
+                  className="flex items-center justify-between rounded-[var(--radius-token-sm)] bg-[var(--surface-elevated)] px-3 py-2 text-sm"
+                >
+                  <span className="font-medium text-[var(--foreground)]">{symbol}</span>
+                  <span className="text-[var(--subtle-foreground)]">
+                    {h.weight_pct.toFixed(1)}%{h.shares != null && ` · ${h.shares.toFixed(4)}주`} · {investedKrw.toLocaleString()}원
+                  </span>
+                  <span style={{ color: (h.return_pct ?? 0) >= 0 ? "var(--success)" : "var(--danger)" }} className="font-semibold">
+                    {(h.return_pct ?? 0) >= 0 ? "+" : ""}{(h.return_pct ?? 0).toFixed(1)}%
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
           {status.warnings.length > 0 && (
             <p className="mt-3 text-xs text-[var(--danger)]">⚠️ {status.warnings.join("; ")}</p>
+          )}
+
+          {holdingEntries.length > 0 && (
+            <div className="mt-8">
+              <p className="mb-1 font-mono text-xs font-medium tracking-wide text-[var(--muted-foreground)]">
+                📈 지금 추적 중인 종목의 실시간 시세
+              </p>
+              <p className="mb-4 text-xs text-[var(--subtle-foreground)]">TradingView 무료 위젯 · 매수 추천이 아닌 시세 참고용</p>
+              <div className="flex flex-col gap-3">
+                {holdingEntries.slice(0, 6).map(([symbol]) => (
+                  <div key={symbol}>
+                    <p className="mb-1 text-sm font-semibold text-[var(--foreground)]">{symbol}</p>
+                    <TradingViewMiniWidget symbol={symbol} />
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </GlassCard>
       )}

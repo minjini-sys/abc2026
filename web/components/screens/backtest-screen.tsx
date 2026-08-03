@@ -6,7 +6,6 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { GradientButton } from "@/components/ui/gradient-button";
 import { MetricStat } from "@/components/ui/metric-stat";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { TradingViewMiniWidget } from "@/components/ui/tradingview-widget";
 import { Reveal } from "@/components/motion/reveal";
 import type { BacktestResponse, Hypothesis } from "@/lib/types";
 
@@ -84,21 +83,23 @@ export function BacktestScreen({
       {result.holdings_last.length > 0 && (
         <Reveal delay={0.15}>
           <p className="mt-8 mb-1 font-mono text-xs font-medium tracking-wide text-[var(--muted-foreground)]">
-            📈 이 규칙이 지금 고른 종목의 실시간 시세
+            📊 이 규칙이 마지막 시점에 골랐던 종목
           </p>
-          <p className="mb-4 text-xs text-[var(--subtle-foreground)]">TradingView 무료 위젯 · 매수 추천이 아닌 시세 참고용</p>
-          <div className="flex flex-col gap-3">
-            {result.holdings_last.slice(0, 5).map((h) => (
-              <div key={h.symbol}>
-                <p className="mb-1 text-sm font-semibold text-[var(--foreground)]">
-                  {h.symbol}{" "}
-                  <span className="font-normal text-[var(--subtle-foreground)]">
-                    · 비중 {h.weight_pct.toFixed(1)}%
-                    {h.shares != null && ` · ${h.shares.toFixed(4)}주`}
-                    {h.price_krw != null && ` (주당 약 ${Math.round(h.price_krw).toLocaleString()}원)`}
-                  </span>
-                </p>
-                <TradingViewMiniWidget symbol={h.symbol} />
+          <p className="mb-4 text-xs text-[var(--subtle-foreground)]">
+            실시간 시세는 &ldquo;실시간으로 추적하기&rdquo;를 누르면 볼 수 있어요
+          </p>
+          <div className="flex flex-col gap-2">
+            {result.holdings_last.slice(0, 8).map((h) => (
+              <div
+                key={h.symbol}
+                className="flex items-center justify-between rounded-[var(--radius-token-sm)] bg-[var(--surface-elevated)] px-3 py-2 text-sm"
+              >
+                <span className="font-medium text-[var(--foreground)]">{h.symbol}</span>
+                <span className="text-[var(--subtle-foreground)]">
+                  {h.weight_pct.toFixed(1)}%
+                  {h.shares != null && ` · ${h.shares.toFixed(4)}주`}
+                  {h.price_krw != null && ` · 주당 약 ${Math.round(h.price_krw).toLocaleString()}원`}
+                </span>
               </div>
             ))}
           </div>
