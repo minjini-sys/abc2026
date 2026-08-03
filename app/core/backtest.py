@@ -17,7 +17,7 @@ scripts/fetch_regime.py로 생성, FRED 실업률 기반 Sahm Rule)를 넘기면
 "팩터 조정"이 아니라 "노출 조정"에 쓰는 방식이며, 국면 판정에 쓰는 실업률 12개월 롤링 최솟값은
 그 시점까지의 과거 데이터만 사용하므로 미래 정보 누수가 없다.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -41,6 +41,8 @@ class BacktestResult:
     regime_applied: bool = False      # 경기 국면 기반 노출 조정이 적용됐는지
     regime_curve: pd.Series | None = None   # 월별 국면 ("Expansion"/"Recession"), 적용 안 됐으면 None
     recession_months: int = 0         # 국면상 주식을 보유하지 않은 달 수
+    holdings_last_price_usd: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))  # 마지막 리밸런싱 시점 종가(USD)
+    holdings_last_fx: float | None = None  # 마지막 리밸런싱 시점 USD/KRW 환율 (fx_series 없으면 None)
 
 
 def _composite_scores(df_month: pd.DataFrame, used_factors: dict[str, float]) -> pd.Series:
@@ -77,6 +79,8 @@ def run_backtest(
     cost = cost_bps / 10_000
     rets, held_prev = [], set()
     holdings_last = pd.Series(dtype=float)
+    holdings_last_price_usd = pd.Series(dtype=float)
+    holdings_last_fx: float | None = None
     fx_hits = 0
     regime_hits = 0
     recession_months = 0
@@ -128,10 +132,13 @@ def run_backtest(
         rets.append(port_ret - turnover * cost)
         held_prev = set(common)
 
-        # 마지막 시점 보유 종목 (점수 비례 비중)
+        # 마지막 시점 보유 종목 (점수 비례 비중) — 가격·환율은 가장 최신 데이터 시점(d_next) 기준
         if t == len(dates) - 2:
             w = picked.loc[common] - picked.loc[common].min() + 1e-9
             holdings_last = (w / w.sum() * 100).sort_values(ascending=False).round(2)
+            holdings_last_price_usd = nxt.loc[common, "close"].reindex(holdings_last.index)
+            if fx_series is not None and d_next in fx_series.index and pd.notna(fx_series.loc[d_next]):
+                holdings_last_fx = float(fx_series.loc[d_next])
 
     monthly = pd.Series(rets, index=dates[1:], name="ret")
     equity = (1 + monthly).cumprod()
@@ -162,4 +169,6 @@ def run_backtest(
         regime_applied=regime_hits > 0,
         regime_curve=regime_curve,
         recession_months=recession_months,
+        holdings_last_price_usd=holdings_last_price_usd,
+        holdings_last_fx=holdings_last_fx,
     )

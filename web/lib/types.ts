@@ -39,6 +39,8 @@ export interface DcaPoint {
 export interface Holding {
   symbol: string;
   weight_pct: number;
+  price_krw: number | null;
+  shares: number | null;
 }
 
 export interface BacktestResponse {
@@ -74,7 +76,7 @@ export interface TrackingStatus {
   elapsed_days: number;
   monthly_krw: number;
   total_contributed: number;
-  holdings: Record<string, { weight_pct: number; entry_price: number; current_price?: number; return_pct?: number }>;
+  holdings: Record<string, { weight_pct: number; entry_price: number; current_price?: number; return_pct?: number; shares?: number }>;
   portfolio_return_pct: number;
   estimated_value_krw: number;
   fx_applied: boolean;

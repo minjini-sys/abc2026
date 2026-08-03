@@ -187,6 +187,9 @@ def refresh_tracking(tracking_id: str) -> TrackingStatus:
                 per_symbol_curves[symbol] = combined_curve * 100 * (h["weight_pct"] / 100)
         h["current_price"] = price
         h["return_pct"] = round(stock_return * 100, 2)
+        # 진입 시점 가격·환율 기준 매수 수량 (소수점 매매 가정) — 이후 시세가 올라도 "그때 몇 주 샀을지"는 고정값
+        entry_price_krw = h["entry_price"] * fx_entry if fx_applied else h["entry_price"]
+        h["shares"] = round((record["monthly_krw"] * h["weight_pct"] / 100) / entry_price_krw, 4) if entry_price_krw > 0 else 0.0
         weighted_return += (h["weight_pct"] / 100) * stock_return
         time.sleep(0.15)  # FMP 레이트리밋 여유 (fetch_fmp.py와 동일 관례)
 

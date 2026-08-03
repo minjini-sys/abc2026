@@ -65,7 +65,9 @@ export function TrackingScreen({
             {Object.entries(status.holdings).map(([symbol, h]) => (
               <div key={symbol} className="flex items-center justify-between rounded-[var(--radius-token-sm)] bg-[var(--surface-elevated)] px-3 py-2 text-sm">
                 <span className="font-medium text-[var(--foreground)]">{symbol}</span>
-                <span className="text-[var(--subtle-foreground)]">{h.weight_pct.toFixed(1)}%</span>
+                <span className="text-[var(--subtle-foreground)]">
+                  {h.weight_pct.toFixed(1)}%{h.shares != null && ` · ${h.shares.toFixed(4)}주`}
+                </span>
                 <span style={{ color: (h.return_pct ?? 0) >= 0 ? "var(--success)" : "var(--danger)" }} className="font-semibold">
                   {(h.return_pct ?? 0) >= 0 ? "+" : ""}{(h.return_pct ?? 0).toFixed(1)}%
                 </span>

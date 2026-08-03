@@ -91,7 +91,12 @@ export function BacktestScreen({
             {result.holdings_last.slice(0, 5).map((h) => (
               <div key={h.symbol}>
                 <p className="mb-1 text-sm font-semibold text-[var(--foreground)]">
-                  {h.symbol} <span className="font-normal text-[var(--subtle-foreground)]">· 비중 {h.weight_pct.toFixed(1)}%</span>
+                  {h.symbol}{" "}
+                  <span className="font-normal text-[var(--subtle-foreground)]">
+                    · 비중 {h.weight_pct.toFixed(1)}%
+                    {h.shares != null && ` · ${h.shares.toFixed(4)}주`}
+                    {h.price_krw != null && ` (주당 약 ${Math.round(h.price_krw).toLocaleString()}원)`}
+                  </span>
                 </p>
                 <TradingViewMiniWidget symbol={h.symbol} />
               </div>

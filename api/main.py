@@ -222,11 +222,23 @@ def backtest(req: BacktestRequest):
 
     explanation = explain_result(hyp, r, req.monthly_krw)
 
+    holdings_last = []
+    for s, w in r.holdings_last.items():
+        price_usd = float(r.holdings_last_price_usd.get(s, float("nan")))
+        price_krw = price_usd * r.holdings_last_fx if r.holdings_last_fx else price_usd
+        alloc_krw = req.monthly_krw * (w / 100)
+        shares = alloc_krw / price_krw if price_krw and price_krw > 0 else 0.0
+        holdings_last.append({
+            "symbol": s, "weight_pct": w,
+            "price_krw": round(price_krw, 2) if pd.notna(price_krw) else None,
+            "shares": round(shares, 4) if pd.notna(shares) else None,
+        })
+
     return BacktestResponse(
         cagr=r.cagr, mdd=r.mdd, sharpe=r.sharpe, ann_vol=r.ann_vol,
         dca_contributed=r.dca_contributed, dca_final_value=r.dca_final_value,
         dca_curve=dca_curve,
-        holdings_last=[{"symbol": s, "weight_pct": w} for s, w in r.holdings_last.items()],
+        holdings_last=holdings_last,
         regime_applied=r.regime_applied, recession_months=r.recession_months,
         fx_applied=r.fx_applied, data_source=source,
         n_symbols=int(panel.index.get_level_values("symbol").nunique()),
