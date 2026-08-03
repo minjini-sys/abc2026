@@ -278,16 +278,18 @@ def backtest(req: BacktestRequest):
 
     explanation = explain_result(hyp, r, req.monthly_krw)
 
+    # 환율(r.holdings_last_fx)을 못 구했으면 USD 가격을 원화인 것처럼 나누게 되어 자릿수가
+    # 완전히 틀어진다(예: $1000짜리 주식이 "1000원"으로 계산됨) — 그럴 땐 틀린 숫자 대신 None을 준다.
     holdings_last = []
     for s, w in r.holdings_last.items():
         price_usd = float(r.holdings_last_price_usd.get(s, float("nan")))
-        price_krw = price_usd * r.holdings_last_fx if r.holdings_last_fx else price_usd
+        price_krw = price_usd * r.holdings_last_fx if r.holdings_last_fx else None
         alloc_krw = req.monthly_krw * (w / 100)
-        shares = alloc_krw / price_krw if price_krw and price_krw > 0 else 0.0
+        shares = alloc_krw / price_krw if price_krw and price_krw > 0 else None
         holdings_last.append({
             "symbol": s, "weight_pct": w,
-            "price_krw": round(price_krw, 2) if pd.notna(price_krw) else None,
-            "shares": round(shares, 4) if pd.notna(shares) else None,
+            "price_krw": round(price_krw, 2) if price_krw is not None and pd.notna(price_krw) else None,
+            "shares": round(shares, 4) if shares is not None and pd.notna(shares) else None,
         })
 
     return BacktestResponse(

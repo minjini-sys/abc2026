@@ -159,7 +159,7 @@ def refresh_tracking(tracking_id: str) -> TrackingStatus:
     fx_entry = float(fx_hist.iloc[0]) if fx_applied else None
     fx_now = float(fx_hist.iloc[-1]) if fx_applied else None
     if not fx_applied:
-        warnings.append("환율 조회 실패 — USD 가격을 환전 없이 그대로 사용했습니다")
+        warnings.append("환율 조회 실패 — USD 가격을 환전 없이 그대로 사용했습니다 (매수 수량은 계산하지 않았습니다)")
 
     weighted_return = 0.0
     per_symbol_curves = {}  # symbol -> 진입일 이후 가중 등락률(%, 환율 반영) Series
@@ -187,9 +187,14 @@ def refresh_tracking(tracking_id: str) -> TrackingStatus:
                 per_symbol_curves[symbol] = combined_curve * 100 * (h["weight_pct"] / 100)
         h["current_price"] = price
         h["return_pct"] = round(stock_return * 100, 2)
-        # 진입 시점 가격·환율 기준 매수 수량 (소수점 매매 가정) — 이후 시세가 올라도 "그때 몇 주 샀을지"는 고정값
-        entry_price_krw = h["entry_price"] * fx_entry if fx_applied else h["entry_price"]
-        h["shares"] = round((record["monthly_krw"] * h["weight_pct"] / 100) / entry_price_krw, 4) if entry_price_krw > 0 else 0.0
+        # 진입 시점 가격·환율 기준 매수 수량 (소수점 매매 가정) — 이후 시세가 올라도 "그때 몇 주 샀을지"는 고정값.
+        # 환율을 못 구했으면(fx_applied=False) USD 가격을 원화로 나누는 셈이 되어 자릿수가 완전히
+        # 틀어진다(예: $1000짜리 주식을 "1000원"으로 착각) — 그럴 땐 틀린 숫자 대신 None을 준다.
+        if fx_applied:
+            entry_price_krw = h["entry_price"] * fx_entry
+            h["shares"] = round((record["monthly_krw"] * h["weight_pct"] / 100) / entry_price_krw, 4) if entry_price_krw > 0 else None
+        else:
+            h["shares"] = None
         weighted_return += (h["weight_pct"] / 100) * stock_return
         time.sleep(0.15)  # FMP 레이트리밋 여유 (fetch_fmp.py와 동일 관례)
 
