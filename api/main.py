@@ -1,11 +1,11 @@
 """FastAPI 백엔드 — app/core/*.py의 기존 로직을 그대로 감싸서 노출한다.
 
-Streamlit UI는 건드리지 않는다. 이 API는 Next.js(web/) 프론트엔드가 호출하는
-새 얇은 레이어일 뿐, 인터뷰·백테스트·팩터랩·실시간추적 로직은 전부 기존
-app/core/*.py를 그대로 재사용한다 (import만, 코드 복제 없음).
+Next.js(web/) 프론트엔드가 호출하는 얇은 레이어일 뿐, 인터뷰·백테스트·팩터랩·
+실시간추적 로직은 전부 기존 app/core/*.py를 그대로 재사용한다 (import만, 코드 복제 없음).
 
 실행: uvicorn api.main:app --reload --port 8000  (repo root에서)
 """
+import os
 import sys
 from pathlib import Path
 from typing import Literal
@@ -17,6 +17,17 @@ from pydantic import BaseModel
 
 APP_DIR = Path(__file__).resolve().parent.parent / "app"
 sys.path.insert(0, str(APP_DIR))
+
+# app/.env를 프로세스 시작 시점에 로드한다. core.interview의 첫 호출(가설 생성)이
+# core.live_tracker보다 먼저 오면 ANTHROPIC_API_KEY가 아직 안 실려 있어 인증에
+# 실패하는 문제가 있었다 — live_tracker가 재사용하는 test_fmp.load_env()는 요청이
+# 들어와야(지연 로딩) 실행되기 때문. 여기서 한 번 미리 로드해 순서에 상관없게 한다.
+_ENV_PATH = APP_DIR / ".env"
+if _ENV_PATH.exists():
+    for _line in _ENV_PATH.read_text(encoding="utf-8").splitlines():
+        if "=" in _line and not _line.startswith("#"):
+            _k, _v = _line.split("=", 1)
+            os.environ.setdefault(_k.strip(), _v.strip())
 
 from core.backtest import run_backtest  # noqa: E402
 from core.explain import explain_result  # noqa: E402
