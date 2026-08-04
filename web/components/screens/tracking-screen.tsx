@@ -101,6 +101,29 @@ export function TrackingScreen({
             <p className="mt-3 text-xs text-[var(--danger)]">⚠️ {status.warnings.join("; ")}</p>
           )}
 
+          {status.remaining_horizon_recommendation && (
+            <div className="mt-6 rounded-[var(--radius-token-sm)] bg-[var(--surface-elevated)] p-4">
+              <p className="mb-1 text-sm font-semibold text-[var(--foreground)]">
+                💡 남은 투자기간(약 {status.remaining_horizon_recommendation.remaining_years_used}년) 기준으로 다시 보면
+              </p>
+              <p className="mb-2 text-xs text-[var(--subtle-foreground)]">
+                지금 보유 중인 종목은 바뀌지 않아요 — 처음 시작할 때 기준으로 고른 그대로예요.
+                아래는 "지금부터 남은 기간"만 새로 넣었을 때 데이터가 추천하는 조합 참고용입니다.
+              </p>
+              <p className="mb-2 text-sm text-[var(--foreground)]">
+                {Object.values(status.remaining_horizon_recommendation.factor_names).join(" · ")}
+              </p>
+              <p className="text-xs text-[var(--subtle-foreground)]">
+                과거 데이터 기준 CAGR {status.remaining_horizon_recommendation.backtest_insample.cagr_pct}% ·
+                MDD {status.remaining_horizon_recommendation.backtest_insample.mdd_pct}% ·
+                샤프 {status.remaining_horizon_recommendation.backtest_insample.sharpe} (인-샘플 참고용)
+              </p>
+              <p className="mt-2 text-xs text-[var(--subtle-foreground)]">
+                이 조합으로 바꾸고 싶다면 "알고리즘 변경"으로 새로 시작해야 반영됩니다.
+              </p>
+            </div>
+          )}
+
           {holdingEntries.length > 0 && (
             <div className="mt-8">
               <p className="mb-1 font-mono text-xs font-medium tracking-wide text-[var(--muted-foreground)]">

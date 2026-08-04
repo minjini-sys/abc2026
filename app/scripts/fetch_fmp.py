@@ -1,13 +1,17 @@
-"""FMP 무료 티어로 실데이터 팩터 패널을 만든다.
+"""FMP 프리미엄 티어로 실데이터 팩터 패널을 만든다.
 
-무료 티어 확인된 한계 (2026-07-31 테스트):
-  - 일별 주가(historical-price-eod/full): 최근 5년 (2021-08 ~ 2026-07), 약 1254일
-  - 연간 재무비율/지표/성장률(ratios, key-metrics, financial-growth): limit<=5 (최근 5개 회계연도)
-  - 일별 시가총액 히스토리: 막힘(프리미엄) — 연간 key-metrics의 marketCap을 그 회계연도 구간에
-    forward-fill해서 근사치로 쓴다.
-  - from/to 날짜 파라미터: 프리미엄. 기본 응답 범위(최근 구간)만 받을 수 있다.
+프리미엄 확인된 확장치 (2026-08-04 테스트, 무료 티어 대비):
+  - 일별 주가(historical-price-eod/full): from/to 파라미터가 이제 작동 — AAPL 기준 2006-09부터
+    받힌다(종목별로 상장일까지). PRICE_FROM으로 시작일을 지정한다.
+  - 연간 재무비율/지표/성장률(ratios, key-metrics, financial-growth): limit을 25까지 올려
+    최대 25개 회계연도(종목별 상장·데이터 제공 시작일까지)를 받는다.
+  - 일별 시가총액 히스토리는 아직 확인 안 됨 — 기존과 동일하게 연간 key-metrics의 marketCap을
+    그 회계연도 구간에 forward-fill해서 근사치로 쓴다(추후 프리미엄 엔드포인트 확인 시 교체).
 
-종목당 4콜(price, ratios, key-metrics, financial-growth) × 40종목 = 160콜 (일일 250콜 한도 내).
+기간이 훨씬 길어진 만큼(최대 ~20년) factor_lab의 다중 horizon IC(1개월/12개월/36개월/60개월)가
+겹치지 않는 관측치를 충분히 확보한다 — 5년 데이터로는 36·60개월 horizon 자체가 불가능했다.
+
+종목당 4콜(price, ratios, key-metrics, financial-growth) × 25종목 = 100콜.
 """
 import sys
 import time
@@ -20,6 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_fmp import get  # .env 로드 + apikey 부착 GET 헬퍼 재사용
 
 OUT = Path(__file__).resolve().parent.parent / "data"
+PRICE_FROM = "2005-01-01"  # 프리미엄으로 from/to가 열려서 최대한 과거까지 요청 (없는 종목은 상장일부터 옴)
+FIN_LIMIT = 25  # 연간 재무제표 최대 25개 회계연도
 
 # 섹터 다양성 확보 (가치/퀄리티/성장 팩터가 갈리도록) — 무료 스크리너 콜 없이 정적 목록 사용
 UNIVERSE = [
@@ -36,6 +42,7 @@ RATIO_FIELDS = {
     "priceToEarningsRatio": "priceToEarningsRatio",
     "priceToBookRatio": "priceToBookRatio",
     "debtToEquityRatio": "debtToEquityRatio",
+    "dividendYield": "dividendYield",
 }
 KEY_METRIC_FIELDS = {
     "evToEBITDA": "evToEBITDA",
@@ -52,7 +59,8 @@ GROWTH_FIELDS = {
 
 def fetch_symbol(symbol: str) -> pd.DataFrame | None:
     """월별 (date, symbol) 인덱스의 팩터 패널 조각을 반환. 실패 시 None."""
-    _, _, price_r = get("historical-price-eod/full", symbol=symbol)
+    _, _, price_r = get("historical-price-eod/full", symbol=symbol,
+                        **{"from": PRICE_FROM, "to": pd.Timestamp.today().strftime("%Y-%m-%d")})
     if price_r.status_code != 200:
         print(f"  [{symbol}] price 실패: {price_r.status_code}")
         return None
@@ -72,7 +80,7 @@ def fetch_symbol(symbol: str) -> pd.DataFrame | None:
         "key-metrics": ("key-metrics", KEY_METRIC_FIELDS),
         "financial-growth": ("financial-growth", GROWTH_FIELDS),
     }.items():
-        _, _, r = get(path, symbol=symbol, period="annual", limit=5)
+        _, _, r = get(path, symbol=symbol, period="annual", limit=FIN_LIMIT)
         if r.status_code != 200:
             print(f"  [{symbol}] {label} 실패: {r.status_code}")
             continue

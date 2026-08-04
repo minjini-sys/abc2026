@@ -9,7 +9,7 @@ import pandas as pd
 import requests
 
 OUT = Path(__file__).resolve().parent.parent / "data"
-START, END = "2015-01-01", None  # END=None이면 오늘까지
+START, END = "2005-01-01", None  # END=None이면 오늘까지 — factors_fmp.parquet가 2006년까지 늘어난 것과 맞춤
 BASE_URL = "https://api.frankfurter.app"
 
 

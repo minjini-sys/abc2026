@@ -19,6 +19,7 @@ FACTOR_GLOSSARY: dict[str, tuple[str, float]] = {
     "epsgrowth": ("EPS 성장률", 1.0),
     "netIncomeGrowth": ("순이익 성장률", 1.0),
     "operatingIncomeGrowth": ("영업이익 성장률", 1.0),
+    "dividendYield": ("배당수익률", 1.0),  # FMP ratios.dividendYield (2026-08-04 추가, "배당" 관심사 반영용)
     # 가격 파생 팩터 (2026-07-31 factor-lab IC 검증 후 승격)
     "momentum_12_1": ("12-1개월 모멘텀", 1.0),
     "momentum_6m": ("6개월 모멘텀", 1.0),

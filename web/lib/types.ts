@@ -69,6 +69,15 @@ export interface DataInfo {
   end: string;
 }
 
+export interface RemainingHorizonRecommendation {
+  remaining_years_used: number;
+  horizon_bucket: string;
+  used_factors: Record<string, number>;
+  factor_names: Record<string, string>;
+  reasons: string[];
+  backtest_insample: { cagr_pct: number; mdd_pct: number; sharpe: number };
+}
+
 export interface TrackingStatus {
   tracking_id: string;
   nickname: string;
@@ -82,6 +91,8 @@ export interface TrackingStatus {
   fx_applied: boolean;
   warnings: string[];
   return_curve: { date: string; value: number }[];
+  original_horizon_years: number | null;
+  remaining_horizon_recommendation: RemainingHorizonRecommendation | null;
 }
 
 export interface User {

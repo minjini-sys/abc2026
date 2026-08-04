@@ -99,7 +99,7 @@ export default function Home() {
     setTrackingLoading(true);
     setError(null);
     try {
-      const { tracking_id } = await api.trackingStart(picked, profile.monthly_amount_krw);
+      const { tracking_id } = await api.trackingStart(picked, profile.monthly_amount_krw, profile);
       const status = await api.trackingStatus(tracking_id);
       setTrackingStatus(status);
     } catch {

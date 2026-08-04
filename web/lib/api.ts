@@ -52,8 +52,13 @@ export const api = {
   login: (email: string, password: string) => post<AuthResponse>("/api/auth/login", { email, password }),
   me: () => get<User>("/api/auth/me", true),
 
-  trackingStart: (hypothesis: Hypothesis, monthlyKrw: number) =>
-    post<{ tracking_id: string }>("/api/tracking/start", { hypothesis, monthly_krw: monthlyKrw }, true),
+  trackingStart: (hypothesis: Hypothesis, monthlyKrw: number, profile?: Profile) =>
+    post<{ tracking_id: string }>("/api/tracking/start", {
+      hypothesis, monthly_krw: monthlyKrw,
+      horizon_years: profile?.horizon_years ?? null,
+      risk_tolerance: profile?.risk_tolerance ?? null,
+      target_annual_return_pct: profile?.target_annual_return_pct ?? null,
+    }, true),
   trackingStatus: (id: string) => get<TrackingStatus>(`/api/tracking/${id}`, true),
   trackingList: () => get<TrackingSummary[]>("/api/tracking", true),
   trackingDelete: (id: string) => del<{ deleted: string }>(`/api/tracking/${id}`),

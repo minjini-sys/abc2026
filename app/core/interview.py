@@ -9,6 +9,7 @@ import json
 import re
 from pathlib import Path
 
+from .factor_lab import horizon_bucket, return_target_bucket
 from .schema import Hypothesis, parse_hypotheses
 
 MODEL = "claude-sonnet-5"
@@ -39,6 +40,42 @@ def _load_factor_recs() -> dict | None:
         return json.loads(_RECS_PATH.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):
         return None
+
+
+def _lookup_recs(profile: dict, recs: dict | None) -> dict | None:
+    """profile(risk_tolerance, horizon_years, target_annual_return_pct)에 맞는
+    factor_recs.json의 조합 1개를 찾아 반환. 없으면 None."""
+    if not recs:
+        return None
+    hz = horizon_bucket(int(profile.get("horizon_years", 3)))
+    risk = profile.get("risk_tolerance", "medium")
+    ret_bucket = return_target_bucket(float(profile.get("target_annual_return_pct", 9)))
+    return recs.get("combos", {}).get(hz, {}).get(risk, {}).get(ret_bucket)
+
+
+def recommend_for_remaining_horizon(
+    risk_tolerance: str, target_annual_return_pct: float, remaining_years: float,
+) -> dict | None:
+    """실시간 추적 중, 처음 정한 투자기간이 얼마 안 남았을 때 "지금부터 남은 기간" 기준으로
+    다시 보면 어떤 조합이 추천되는지 조회한다. 실제 보유 종목을 자동으로 바꾸진 않는다 —
+    API 응답에 참고 정보로만 얹고, 반영 여부는 사용자가 "알고리즘 변경"으로 직접 선택한다.
+    remaining_years가 0 이하(투자기간을 이미 넘김)이면 가장 짧은 버킷(1y)을 기준으로 삼는다."""
+    recs = _load_factor_recs()
+    if not recs:
+        return None
+    profile = {
+        "horizon_years": max(remaining_years, 0.5),
+        "risk_tolerance": risk_tolerance,
+        "target_annual_return_pct": target_annual_return_pct,
+    }
+    combo = _lookup_recs(profile, recs)
+    if not combo:
+        return None
+    return {
+        "remaining_years_used": round(max(remaining_years, 0.5), 1),
+        "horizon_bucket": horizon_bucket(int(round(max(remaining_years, 0.5)))),
+        **combo,
+    }
 
 
 def _system_prompt() -> str:
@@ -78,15 +115,17 @@ def _generate_via_claude(profile: dict, recs: dict | None) -> tuple[str, list[Hy
 
     client = anthropic.Anthropic()
     user_msg = "사용자 프로필:\n```json\n" + json.dumps(profile, ensure_ascii=False, indent=2) + "\n```"
-    risk = profile.get("risk_tolerance", "medium")
-    if recs and risk in recs.get("combos", {}):
+    matched = _lookup_recs(profile, recs)
+    if matched:
         user_msg += (
-            "\n\n최신 IC 분석 결과 (성향에 맞는 부분만 발췌, 가설 A의 출발점으로 사용):\n"
+            "\n\n최신 IC 분석 결과 (투자기간·위험성향·목표수익률에 맞는 조합만 발췌, "
+            "가설 A의 출발점으로 사용):\n"
             "```json\n" + json.dumps({
                 "universe": recs["universe"],
                 "current_regime": recs.get("current_regime"),
+                "horizon_note": recs.get("horizon_note"),
                 "caveat": recs["caveat"],
-                "recommended_for_this_risk_tolerance": recs["combos"][risk],
+                "recommended_for_this_profile": matched,
             }, ensure_ascii=False, indent=2) + "\n```"
         )
     warnings: list[str] = []
@@ -142,7 +181,7 @@ def _rule_based_fallback(profile: dict, recs: dict | None = None) -> tuple[str, 
     hyp_a_risk = ["시장 전체 급락 시 함께 하락할 수 있음 (예: 2020년 3월, 2022년)"]
     ic_note = None
 
-    combo = (recs or {}).get("combos", {}).get(risk)
+    combo = _lookup_recs(profile, recs)
     if combo and combo.get("used_factors"):
         base = combo["used_factors"]
         names = " · ".join(combo.get("factor_names", {}).values()) or "선택된 팩터"

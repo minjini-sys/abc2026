@@ -58,13 +58,23 @@ def factor_korean_name(key: str) -> str:
     return key
 
 
-def compute_ic_timeseries(panel: pd.DataFrame, factors: list[str]) -> pd.DataFrame:
-    """월별 rank IC 시계열. 방향(direction)을 곱한 뒤 계산하므로 양수 IC = 의도대로 작동."""
+def compute_ic_timeseries(panel: pd.DataFrame, factors: list[str], horizon_months: int = 1) -> pd.DataFrame:
+    """월별 rank IC 시계열. 방향(direction)을 곱한 뒤 계산하므로 양수 IC = 의도대로 작동.
+
+    horizon_months: 몇 개월 뒤 수익률과 비교할지 (기본 1 = 다음 달). HORIZON_MONTHS_BY_YEARS
+    (12/36/60)로 인터뷰의 투자기간 선택지와 맞춘다.
+    예측력이 "몇 개월 뒤"를 보느냐에 따라 달라진다는 것 자체가 팩터 투자의 잘 알려진
+    특성이다 — 모멘텀은 3~12개월 구간에서 강하고, 가치는 더 오래 걸려 실현되는 경향이
+    있다고 문헌에서 보고된다. horizon이 커질수록 겹치지 않는 관측치 수는 줄어드므로
+    (전체 개월 수 - horizon), 패널 기간이 짧으면 긴 horizon은 통계적으로 못 쓸 수 있다 —
+    이 프로젝트는 프리미엄 FMP로 패널을 ~20년까지 늘려 60개월 horizon도 180개 안팎의
+    관측치를 확보했지만, 데이터가 갱신되어 기간이 짧아지면 이 가정을 재확인해야 한다.
+    """
     dates = panel.index.get_level_values("date").unique().sort_values()
     rows, idx = [], []
-    for t in range(len(dates) - 1):
+    for t in range(len(dates) - horizon_months):
         snap = panel.xs(dates[t], level="date")
-        nxt = panel.xs(dates[t + 1], level="date")
+        nxt = panel.xs(dates[t + horizon_months], level="date")
         common = snap.index.intersection(nxt.index)
         if len(common) < MIN_CROSS_SECTION:
             continue
@@ -82,6 +92,20 @@ def compute_ic_timeseries(panel: pd.DataFrame, factors: list[str]) -> pd.DataFra
         rows.append(row)
         idx.append(dates[t])
     return pd.DataFrame(rows, index=idx)
+
+
+# 인터뷰의 투자기간 선택지(1/3/5년)에 그대로 대응하는 forward horizon(개월).
+# 프리미엄 FMP로 패널이 ~20년(240개월)까지 늘어난 뒤로는 5년(60개월) horizon도 겹치는
+# 관측치가 180개월 남아 통계적으로 쓸 만하다 — 예전 5년치 패널(60개월)에서는 60개월
+# horizon 자체가 계산 불가능했던 것과 다르다(데이터 갱신 시 이 가정을 재확인할 것).
+HORIZON_MONTHS_BY_YEARS = {1: 12, 3: 36, 5: 60}
+
+
+def horizon_bucket(horizon_years: int) -> str:
+    """투자 기간(년) → factor_recs.json의 horizon 키. 인터뷰 선택지(1/3/5)와 정확히 대응.
+    그 사이 값이 오면 가장 가까운 쪽으로 반올림한다."""
+    closest = min(HORIZON_MONTHS_BY_YEARS, key=lambda y: abs(y - horizon_years))
+    return f"{closest}y"
 
 
 @dataclass
@@ -126,6 +150,15 @@ PROFILE_RULES = {
 }
 
 
+def return_target_bucket(target_annual_return_pct: float) -> str:
+    """목표수익률(%) -> low/medium/high. 인터뷰 선택지(5/9/15)와 같은 경계값을 쓴다."""
+    if target_annual_return_pct <= 6:
+        return "low"
+    if target_annual_return_pct >= 13:
+        return "high"
+    return "medium"
+
+
 @dataclass
 class ComboSuggestion:
     used_factors: dict[str, float]
@@ -136,13 +169,26 @@ def suggest_combo(
     stats: list[FactorStat],
     corr: pd.DataFrame,
     risk_tolerance: str = "medium",
+    target_return_pct: float | None = None,
     max_factors: int = 4,
     max_abs_corr: float = 0.5,
     min_mean_ic: float = 0.0,
 ) -> ComboSuggestion:
     """ICIR 순으로 훑으며 (1) 평균 IC>기준 (2) 이미 뽑은 팩터들과 IC 상관 낮음
-    (3) 성향 기피 목록 아님 인 팩터를 탐욕적으로 추가한다."""
-    rules = PROFILE_RULES.get(risk_tolerance, PROFILE_RULES["medium"])
+    (3) 성향 기피 목록 아님 인 팩터를 탐욕적으로 추가한다.
+
+    target_return_pct가 주어지면 그 목표수익률 구간의 선호 팩터를 risk_tolerance의
+    선호 목록에 추가한다(합집합) — 다만 기피 목록은 risk_tolerance(손실 감내도) 것만
+    유지한다. 목표수익률이 높다고 해서 "손실을 못 견딘다"고 답한 팩터 회피까지
+    뒤집지는 않는다 — 감내도는 안전 관련 신호라 수익 욕심으로 덮어쓰지 않는다는 원칙."""
+    base = PROFILE_RULES.get(risk_tolerance, PROFILE_RULES["medium"])
+    prefer = list(base["prefer"])
+    if target_return_pct is not None:
+        bucket = return_target_bucket(target_return_pct)
+        for key in PROFILE_RULES.get(bucket, {}).get("prefer", []):
+            if key not in prefer:
+                prefer.append(key)
+    rules = {"prefer": prefer, "avoid": base["avoid"]}
     picked: list[FactorStat] = []
     reasons: list[str] = []
 

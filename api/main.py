@@ -35,7 +35,7 @@ from core.backtest import run_backtest  # noqa: E402
 from core.db import get_db, init_db  # noqa: E402
 from core.explain import explain_result  # noqa: E402
 from core.factor_lab import add_derived_factors  # noqa: E402
-from core.interview import INTERVIEW_QUESTIONS, generate_hypotheses  # noqa: E402
+from core.interview import INTERVIEW_QUESTIONS, generate_hypotheses, recommend_for_remaining_horizon  # noqa: E402
 from core.live_tracker import (  # noqa: E402
     can_track, delete_tracking, list_trackings, refresh_tracking, start_tracking,
 )
@@ -159,6 +159,11 @@ class BacktestResponse(BaseModel):
 class TrackingStartRequest(BaseModel):
     hypothesis: HypothesisIn
     monthly_krw: int = 100_000
+    # 원래 인터뷰 프로필 일부 — "지금부터 남은 기간" 재추천 계산용. 없어도 추적 자체는 동작한다
+    # (그 경우 남은 기간 추천 정보만 안 나온다).
+    horizon_years: int | None = None
+    risk_tolerance: Literal["low", "medium", "high"] | None = None
+    target_annual_return_pct: float | None = None
 
 
 class SignupRequest(BaseModel):
@@ -326,18 +331,33 @@ def tracking_start(req: TrackingStartRequest, user: User = Depends(get_current_u
         raise HTTPException(400, "합성 데이터에서는 실시간 추적을 시작할 수 없습니다")
     hyp = _to_hyp(req.hypothesis)
     tracking_id = start_tracking(hyp, req.monthly_krw, panel, source)
-    db.add(UserTracking(user_id=user.id, tracking_id=tracking_id))
+    db.add(UserTracking(
+        user_id=user.id, tracking_id=tracking_id,
+        horizon_years=req.horizon_years, risk_tolerance=req.risk_tolerance,
+        target_annual_return_pct=req.target_annual_return_pct,
+    ))
     db.commit()
     return {"tracking_id": tracking_id}
 
 
 @app.get("/api/tracking/{tracking_id}")
 def tracking_status(tracking_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    _get_owned_tracking(tracking_id, user, db)
+    ut = _get_owned_tracking(tracking_id, user, db)
     try:
         status = refresh_tracking(tracking_id)
     except FileNotFoundError:
         raise HTTPException(404, "추적 기록을 찾을 수 없습니다")
+
+    # 처음 정한 투자기간이 있으면 "지금부터 남은 기간" 기준 추천을 참고 정보로 얹는다.
+    # 실제 보유 종목(status.holdings)은 바꾸지 않는다 — 사용자가 원하면 "알고리즘 변경"으로
+    # 직접 새로 시작해야 한다.
+    remaining_rec = None
+    if ut.horizon_years is not None and ut.risk_tolerance is not None:
+        remaining_years = ut.horizon_years - status.elapsed_days / 365.25
+        remaining_rec = recommend_for_remaining_horizon(
+            ut.risk_tolerance, ut.target_annual_return_pct or 9.0, remaining_years,
+        )
+
     return {
         "tracking_id": status.tracking_id,
         "nickname": status.nickname,
@@ -351,6 +371,8 @@ def tracking_status(tracking_id: str, user: User = Depends(get_current_user), db
         "fx_applied": status.fx_applied,
         "warnings": status.warnings,
         "return_curve": [{"date": str(d.date()), "value": round(v, 2)} for d, v in status.return_curve.items()],
+        "original_horizon_years": ut.horizon_years,
+        "remaining_horizon_recommendation": remaining_rec,
     }
 
 
