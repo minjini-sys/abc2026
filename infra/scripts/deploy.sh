@@ -16,7 +16,7 @@ cd "$(dirname "$0")/../.."
 
 PROJECT_NAME="${PROJECT_NAME:-aiquantmaker}"
 AWS_REGION="${AWS_REGION:-ap-northeast-2}"
-API_BASE_URL="${API_BASE_URL:-https://api.aiquantmaker.com}"
+API_BASE_URL="${API_BASE_URL:-https://api.aiquantmaker.p-e.kr}"
 
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 REGISTRY="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"

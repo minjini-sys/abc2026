@@ -16,7 +16,7 @@ resource "aws_db_subnet_group" "main" {
 
 resource "aws_security_group" "rds" {
   name        = "${var.project_name}-rds"
-  description = "RDS — ECS 태스크에서만 5432 허용"
+  description = "RDS - allow 5432 from ECS tasks only"
   vpc_id      = aws_vpc.main.id
 
   ingress {

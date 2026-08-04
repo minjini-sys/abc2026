@@ -79,7 +79,7 @@ resource "aws_route_table_association" "private" {
 
 resource "aws_security_group" "alb" {
   name        = "${var.project_name}-alb"
-  description = "ALB — 인터넷에서 80/443만 허용"
+  description = "ALB - allow 80/443 from the internet"
   vpc_id      = aws_vpc.main.id
 
   ingress {
@@ -106,7 +106,7 @@ resource "aws_security_group" "alb" {
 
 resource "aws_security_group" "ecs" {
   name        = "${var.project_name}-ecs"
-  description = "ECS 태스크 — ALB에서만 컨테이너 포트로 인바운드 허용"
+  description = "ECS tasks - allow container ports from ALB only"
   vpc_id      = aws_vpc.main.id
 
   ingress {
@@ -135,7 +135,7 @@ resource "aws_security_group" "ecs" {
 
 resource "aws_security_group" "efs" {
   name        = "${var.project_name}-efs"
-  description = "EFS — ECS 태스크에서만 NFS 허용"
+  description = "EFS - allow NFS from ECS tasks only"
   vpc_id      = aws_vpc.main.id
 
   ingress {

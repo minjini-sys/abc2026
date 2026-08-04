@@ -48,10 +48,15 @@ SYNTHETIC_DATA = DATA_DIR / "factors_synthetic.parquet"
 FX_DATA = DATA_DIR / "usdkrw.parquet"
 REGIME_DATA = DATA_DIR / "regime.parquet"
 
+# CORS_ORIGINS 환경변수(콤마 구분)로 배포 도메인을 추가할 수 있다 — 로컬 개발 기본값은
+# localhost:3000만 허용. ECS 태스크 정의에서 프로덕션 도메인을 주입한다.
+_default_origins = "http://localhost:3000"
+_cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", _default_origins).split(",") if o.strip()]
+
 app = FastAPI(title="AI 퀀트 메이커 API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=_cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

@@ -113,6 +113,9 @@ resource "aws_ecs_task_definition" "api" {
       containerPath = "/srv/app/data/live_tracking"
       readOnly      = false
     }]
+    environment = [
+      { name = "CORS_ORIGINS", value = "https://${var.domain_name},https://www.${var.domain_name}" },
+    ]
     secrets = [
       { name = "FMP_API_KEY", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:FMP_API_KEY::" },
       { name = "FRED_API_KEY", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:FRED_API_KEY::" },
