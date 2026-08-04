@@ -58,6 +58,26 @@ resource "aws_iam_role" "ecs_task" {
   assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
 }
 
+# ECS Exec(aws ecs execute-command)로 실행 중인 컨테이너에 접속해 RDS를 직접 조회할 수 있게 한다 —
+# RDS를 퍼블릭으로 열지 않고도 실제 데이터를 확인하는 용도.
+data "aws_iam_policy_document" "ecs_exec" {
+  statement {
+    actions = [
+      "ssmmessages:CreateControlChannel",
+      "ssmmessages:CreateDataChannel",
+      "ssmmessages:OpenControlChannel",
+      "ssmmessages:OpenDataChannel",
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "ecs_exec" {
+  name   = "${var.project_name}-ecs-exec"
+  role   = aws_iam_role.ecs_task.id
+  policy = data.aws_iam_policy_document.ecs_exec.json
+}
+
 resource "aws_ecs_task_definition" "web" {
   family                   = "${var.project_name}-web"
   requires_compatibilities = ["FARGATE"]
@@ -156,11 +176,12 @@ resource "aws_ecs_service" "web" {
 }
 
 resource "aws_ecs_service" "api" {
-  name            = "${var.project_name}-api"
-  cluster         = aws_ecs_cluster.main.id
-  task_definition = aws_ecs_task_definition.api.arn
-  desired_count   = var.api_desired_count
-  launch_type     = "FARGATE"
+  name                   = "${var.project_name}-api"
+  cluster                = aws_ecs_cluster.main.id
+  task_definition        = aws_ecs_task_definition.api.arn
+  desired_count          = var.api_desired_count
+  launch_type            = "FARGATE"
+  enable_execute_command = true # aws ecs execute-command로 RDS 등 직접 조회할 때 씀
 
   network_configuration {
     subnets         = aws_subnet.private[*].id
