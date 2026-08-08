@@ -3,7 +3,15 @@
 import { Area, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { DcaPoint } from "@/lib/types";
 
-export function DcaChart({ data }: { data: DcaPoint[] }) {
+export function DcaChart({
+  data,
+  xTickFormatter,
+}: {
+  data: DcaPoint[];
+  /** 기본은 연도만 표시(장기 백테스트용). 최근 며칠~몇 주짜리 실시간 추적처럼 짧은
+   * 구간에서는 연도가 다 똑같아 보이므로 월/일 단위 포맷터를 넘겨서 바꿀 수 있다. */
+  xTickFormatter?: (d: string) => string;
+}) {
   return (
     <div className="h-[240px] w-full">
       <ResponsiveContainer width="100%" height="100%">
@@ -17,7 +25,7 @@ export function DcaChart({ data }: { data: DcaPoint[] }) {
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
           <XAxis
             dataKey="date"
-            tickFormatter={(d: string) => d.slice(0, 4)}
+            tickFormatter={xTickFormatter ?? ((d: string) => d.slice(0, 4))}
             interval={Math.max(Math.floor(data.length / 5), 1)}
             tick={{ fill: "var(--subtle-foreground)", fontSize: 11 }}
             axisLine={false}

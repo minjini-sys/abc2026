@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { HeroSection } from "@/components/hero/hero-section";
+import { IntroStory } from "@/components/intro/intro-story";
 import { InterviewScreen } from "@/components/screens/interview-screen";
 import { HypothesisCardsScreen } from "@/components/screens/hypothesis-cards-screen";
 import { BacktestScreen } from "@/components/screens/backtest-screen";
@@ -39,6 +40,12 @@ export default function Home() {
   const [trackingLoading, setTrackingLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // 처음 오는 사용자에게만 4단계 소개(IntroStory)를 보여준다 — localStorage에 표시를 남겨
+  // 재방문자는 바로 히어로 화면으로 간다. SSR에서는 localStorage가 없으므로 기본값은
+  // "아직 안 봄"으로 두고, 마운트 후 클라이언트에서만 실제 값을 확인해 갱신한다.
+  const [introSeen, setIntroSeen] = useState(
+    () => typeof window !== "undefined" && localStorage.getItem("aiquantmaker_intro_seen") === "1",
+  );
   const [user, setUser] = useState<User | null>(null);
   // 로그인 화면 진입 계기: "이 화면으로 돌아가기"(뒤로가기)와 "로그인 성공 시 이어서 할 동작" 둘 다에 쓴다.
   const [authReturnStep, setAuthReturnStep] = useState<Step>("intro");
@@ -53,6 +60,12 @@ export default function Home() {
       api.me().then(setUser).catch(() => clearToken());
     }
   }, []);
+
+  function handleIntroFinish() {
+    localStorage.setItem("aiquantmaker_intro_seen", "1");
+    setIntroSeen(true);
+    setStep("interview");
+  }
 
   async function handleInterviewComplete(p: Profile) {
     setProfile(p);
@@ -165,7 +178,11 @@ export default function Home() {
 
       <StepTransition stepKey={step}>
         <>
-          {step === "intro" && <HeroSection onStart={() => setStep("interview")} />}
+          {step === "intro" && (
+            introSeen
+              ? <HeroSection onStart={() => setStep("interview")} />
+              : <IntroStory onFinish={handleIntroFinish} />
+          )}
 
           {step === "interview" && (
             <InterviewScreen questions={questions} onComplete={handleInterviewComplete} onBack={() => setStep("intro")} />

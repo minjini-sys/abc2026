@@ -1,13 +1,17 @@
 """③ 결과 설명기 — 백테스트 숫자를 초보자 눈높이 해석으로. LLM 불가 시 템플릿 폴백."""
+import os
+
 from .backtest import BacktestResult
+from .llm_client import DEFAULT_MODEL, make_client
 from .schema import Hypothesis
 
-MODEL = "claude-opus-5"
+MODEL = os.getenv("OPENAI_EXPLAIN_MODEL", DEFAULT_MODEL)
+OPENAI_EXPLAIN_TIMEOUT_SECONDS = float(os.getenv("OPENAI_EXPLAIN_TIMEOUT_SECONDS", "30"))
 
 
 def explain_result(hyp: Hypothesis, r: BacktestResult, monthly_krw: float) -> str:
     try:
-        return _explain_via_claude(hyp, r, monthly_krw)
+        return _explain_via_openai(hyp, r, monthly_krw)
     except Exception:
         return _template(hyp, r, monthly_krw)
 
@@ -27,25 +31,32 @@ def _facts(hyp: Hypothesis, r: BacktestResult, monthly_krw: float) -> str:
     )
 
 
-def _explain_via_claude(hyp: Hypothesis, r: BacktestResult, monthly_krw: float) -> str:
-    import anthropic
-
-    client = anthropic.Anthropic()
-    response = client.messages.create(
+def _explain_via_openai(hyp: Hypothesis, r: BacktestResult, monthly_krw: float) -> str:
+    client = make_client(timeout=OPENAI_EXPLAIN_TIMEOUT_SECONDS)
+    response = client.chat.completions.create(
         model=MODEL,
-        max_tokens=1000,
-        system=(
-            "당신은 투자 초보(10대 포함)에게 백테스트 결과를 설명하는 친절한 선생님이다. "
-            "중학생이 이해할 비유로 4~6문장. 반드시 포함: (1) 결과 요약 한 줄, "
-            "(2) 최악의 해에 얼마나 아팠을지와 '그때 팔지 않고 버틸 수 있었을까?' 질문, "
-            "(3) 과거 성과가 미래를 보장하지 않는다는 것. 경기 침체로 쉬어간 개월 수가 주어지면 "
-            "그것도 한 문장으로 짚어준다(왜 그런 개월엔 안 샀는지). 과장·권유 금지."
-        ),
-        messages=[{"role": "user", "content": _facts(hyp, r, monthly_krw)}],
+        # Gemini의 OpenAI 호환 엔드포인트는 답을 만들기 전에 눈에 안 보이는 "추론" 토큰을
+        # 꽤 많이 쓴다(짧은 테스트 호출에서도 completion_tokens=1인데 total_tokens=118이
+        # 나온 걸 실측함) — 예산이 빠듯하면(1000) 문장 중간에 잘려서 나온다. 여유 있게 잡는다.
+        max_completion_tokens=2000,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "당신은 투자 초보(10대 포함)에게 백테스트 결과를 설명하는 친절한 선생님이다. "
+                    "중학생이 이해할 비유로 4~6문장. 반드시 포함: (1) 결과 요약 한 줄, "
+                    "(2) 최악의 해에 얼마나 아팠을지와 '그때 팔지 않고 버틸 수 있었을까?' 질문, "
+                    "(3) 과거 성과가 미래를 보장하지 않는다는 것. 경기 침체로 쉬어간 개월 수가 주어지면 "
+                    "그것도 한 문장으로 짚어준다(왜 그런 개월엔 안 샀는지). 과장·권유 금지."
+                ),
+            },
+            {"role": "user", "content": _facts(hyp, r, monthly_krw)},
+        ],
     )
-    if response.stop_reason == "refusal":
-        raise RuntimeError("refused")
-    return "".join(b.text for b in response.content if b.type == "text")
+    text = response.choices[0].message.content or ""
+    if not text:
+        raise RuntimeError("empty model response")
+    return text
 
 
 def _template(hyp: Hypothesis, r: BacktestResult, monthly_krw: float) -> str:

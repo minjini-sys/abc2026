@@ -13,6 +13,12 @@ BASE_URL = "https://financialmodelingprep.com/stable"
 
 
 def load_env():
+    """로컬 개발용 .env를 불러온다. 배포 컨테이너에는 .env가 없고(보안상 이미지에
+    안 넣음) FMP_API_KEY가 ECS Secrets Manager 주입으로 이미 os.environ에 있으므로,
+    파일이 없으면 조용히 넘어간다 — 여기서 죽으면 live_tracker.py의 모든 실시간
+    시세 조회가 FileNotFoundError로 통째로 실패한다."""
+    if not ENV_PATH.exists():
+        return
     for line in ENV_PATH.read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.startswith("#"):
             k, v = line.split("=", 1)

@@ -1,18 +1,23 @@
-"""① 인터뷰·가설 생성기 — Claude API.
+"""① 인터뷰·가설 생성기 — OpenAI 호환 API (LLM_PROVIDER로 openai/gemini 선택, core/llm_client 참고).
 
 app/prompts/quant-hypothesis-generator/ 의 프롬프트를 시스템 프롬프트로 사용한다.
 이 폴더가 곧 단일 진실 소스이며, .claude/skills/quant-hypothesis-generator는 여기를
 가리키는 포인터일 뿐이다(Claude Code 개발 편의용, 저장소에는 올리지 않음).
-ANTHROPIC_API_KEY가 없으면 규칙 기반 폴백으로 동작해 데모가 죽지 않는다.
+API 키가 없거나 호출이 실패하면 규칙 기반 폴백으로 동작해 데모가 죽지 않는다.
 """
 import json
+import os
 import re
+import time
 from pathlib import Path
 
 from .factor_lab import horizon_bucket, return_target_bucket
+from .llm_client import DEFAULT_MODEL, make_client
 from .schema import Hypothesis, parse_hypotheses
 
-MODEL = "claude-sonnet-5"
+MODEL = os.getenv("OPENAI_HYPOTHESIS_MODEL", DEFAULT_MODEL)
+OPENAI_REQUEST_TIMEOUT_SECONDS = float(os.getenv("OPENAI_REQUEST_TIMEOUT_SECONDS", "35"))
+OPENAI_TOTAL_BUDGET_SECONDS = float(os.getenv("OPENAI_TOTAL_BUDGET_SECONDS", "45"))
 _PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts" / "quant-hypothesis-generator"
 _RECS_PATH = Path(__file__).resolve().parents[1] / "data" / "factor_recs.json"
 
@@ -104,16 +109,13 @@ def generate_hypotheses(profile: dict) -> tuple[str, list[Hypothesis], list[str]
     """프로필 → (마크다운 카드, 검증된 가설 목록, 경고). API 불가 시 규칙 기반 폴백."""
     recs = _load_factor_recs()
     try:
-        return _generate_via_claude(profile, recs)
+        return _generate_via_openai(profile, recs)
     except Exception as e:  # 키 없음, 네트워크 오류 등 — 데모는 계속되어야 한다
         md, hyps = _rule_based_fallback(profile, recs)
         return md, hyps, [f"오프라인 모드(규칙 기반)로 생성됨: {type(e).__name__}"]
 
 
-def _generate_via_claude(profile: dict, recs: dict | None) -> tuple[str, list[Hypothesis], list[str]]:
-    import anthropic
-
-    client = anthropic.Anthropic()
+def _generate_via_openai(profile: dict, recs: dict | None) -> tuple[str, list[Hypothesis], list[str]]:
     user_msg = "사용자 프로필:\n```json\n" + json.dumps(profile, ensure_ascii=False, indent=2) + "\n```"
     matched = _lookup_recs(profile, recs)
     if matched:
@@ -129,18 +131,26 @@ def _generate_via_claude(profile: dict, recs: dict | None) -> tuple[str, list[Hy
             }, ensure_ascii=False, indent=2) + "\n```"
         )
     warnings: list[str] = []
+    started = time.monotonic()
 
     for attempt in range(2):
-        response = client.messages.create(
+        remaining = OPENAI_TOTAL_BUDGET_SECONDS - (time.monotonic() - started)
+        if remaining < 8:
+            raise TimeoutError("OpenAI generation exceeded local fallback budget")
+
+        request_timeout = max(5.0, min(OPENAI_REQUEST_TIMEOUT_SECONDS, remaining))
+        client = make_client(timeout=request_timeout)
+        response = client.chat.completions.create(
             model=MODEL,
-            max_tokens=8000,
-            system=[{"type": "text", "text": _system_prompt(),
-                     "cache_control": {"type": "ephemeral"}}],
-            messages=[{"role": "user", "content": user_msg}],
+            max_completion_tokens=4000,
+            messages=[
+                {"role": "system", "content": _system_prompt()},
+                {"role": "user", "content": user_msg},
+            ],
         )
-        if response.stop_reason == "refusal":
-            raise RuntimeError("model refused")
-        text = "".join(b.text for b in response.content if b.type == "text")
+        text = response.choices[0].message.content or ""
+        if not text:
+            raise RuntimeError("empty model response")
 
         payload = _extract_json(text)
         if payload:
@@ -197,6 +207,61 @@ def _rule_based_fallback(profile: dict, recs: dict | None = None) -> tuple[str, 
         ]
         ic_note = combo.get("reasons", [])
 
+    # B·C도 예전엔 프로필과 무관하게 완전히 고정된 팩터 조합이었다 — LLM이 실패해서 폴백으로
+    # 떨어지면 모든 사용자가 똑같은 B·C를 받는다는 피드백을 받아 고쳤다. 같은 투자기간(horizon)
+    # 기준으로 "저위험 버킷"과 "고위험 버킷"의 IC 추천 조합을 각각 B·C로 쓴다 — 사용자의 실제
+    # 위험 성향과 무관하게 항상 안전/공격 양극단을 보여주는 것이 B·C의 역할이기 때문이다.
+    combo_b = _lookup_recs({**profile, "risk_tolerance": "low", "target_annual_return_pct": 5}, recs)
+    combo_c = _lookup_recs({**profile, "risk_tolerance": "high", "target_annual_return_pct": 15}, recs)
+
+    if combo_b and combo_b.get("used_factors"):
+        names_b = " · ".join(combo_b.get("factor_names", {}).values()) or "선택된 팩터"
+        bt_b = combo_b.get("backtest_insample", {})
+        hyp_b = Hypothesis(
+            id="B", nickname=f"덜 벌어도 덜 잃기 ({names_b})",
+            hypothesis=f"{names_b} 기준으로 안전하게 고른 종목은 폭락장에서 상대적으로 잘 버틸 것이다",
+            intuition="비상금이 두둑하고 빚 적은 집은 큰일이 생겨도 버틴다",
+            used_factors=combo_b["used_factors"],
+            risk_scenarios=[
+                f"과거 데이터 기준 CAGR {bt_b.get('cagr_pct', '?')}%, 최대낙폭 {bt_b.get('mdd_pct', '?')}%였지만, "
+                "상승장에서는 시장 평균에 못 미칠 수 있음",
+            ],
+            counter_argument="지나친 안전 추구는 수익 기회를 놓친다",
+            fit="safer", top_n=300, n_select=5,
+        )
+    else:
+        hyp_b = Hypothesis(id="B", nickname="덜 벌어도 덜 잃기",
+                            hypothesis="현금 많고 빚 적은 초대형주는 폭락장에서 가장 잘 버틸 것이다",
+                            intuition="비상금이 두둑한 집은 큰일이 생겨도 버틴다",
+                            used_factors={"freeCashFlow": 2.0, "debtToEquityRatio": -2.0, "marketCap": 2.0},
+                            risk_scenarios=["상승장에서 시장 평균에 못 미칠 수 있음"],
+                            counter_argument="지나친 안전 추구는 수익 기회를 놓친다",
+                            fit="safer", top_n=300, n_select=5)
+
+    if combo_c and combo_c.get("used_factors"):
+        names_c = " · ".join(combo_c.get("factor_names", {}).values()) or "선택된 팩터"
+        bt_c = combo_c.get("backtest_insample", {})
+        hyp_c = Hypothesis(
+            id="C", nickname=f"성장에 베팅 ({names_c})",
+            hypothesis=f"{names_c} 기준으로 고른 고성장 종목은 높은 수익을 줄 수 있지만 크게 출렁일 것이다",
+            intuition="손님이 빠르게 늘고 있는 가게에 미리 투자하기",
+            used_factors=combo_c["used_factors"],
+            risk_scenarios=[
+                f"과거 데이터 기준 CAGR {bt_c.get('cagr_pct', '?')}%, 최대낙폭 {bt_c.get('mdd_pct', '?')}%였지만, "
+                "2022년 금리 인상기처럼 급락 구간에서는 낙폭이 더 클 수 있음",
+            ],
+            counter_argument="과거의 성장이 미래를 보장하지 않는다",
+            fit="aggressive", top_n=300, n_select=10,
+        )
+    else:
+        hyp_c = Hypothesis(id="C", nickname="성장에 베팅",
+                            hypothesis="이익이 빠르게 크는 회사는 높은 수익을 줄 수 있지만 크게 출렁일 것이다",
+                            intuition="손님이 늘고 있는 가게에 미리 투자하기",
+                            used_factors={"epsgrowth": 2.0, "netIncomeGrowth": 1.0, "marketCap": -1.0},
+                            risk_scenarios=["2022년 금리 인상기처럼 -30% 이상 급락 가능"],
+                            counter_argument="과거의 성장이 미래를 보장하지 않는다",
+                            fit="aggressive", top_n=300, n_select=10)
+
     hyps = [
         Hypothesis(id="A", nickname=hyp_a_nickname,
                    hypothesis=hyp_a_hypothesis,
@@ -205,20 +270,8 @@ def _rule_based_fallback(profile: dict, recs: dict | None = None) -> tuple[str, 
                    risk_scenarios=hyp_a_risk,
                    counter_argument="알려진 팩터는 이미 가격에 반영되어 있을 수 있다",
                    fit="best_match", top_n=300, n_select=8 if small else 10),
-        Hypothesis(id="B", nickname="덜 벌어도 덜 잃기",
-                   hypothesis="현금 많고 빚 적은 초대형주는 폭락장에서 가장 잘 버틸 것이다",
-                   intuition="비상금이 두둑한 집은 큰일이 생겨도 버틴다",
-                   used_factors={"freeCashFlow": 2.0, "debtToEquityRatio": -2.0, "marketCap": 2.0},
-                   risk_scenarios=["상승장에서 시장 평균에 못 미칠 수 있음"],
-                   counter_argument="지나친 안전 추구는 수익 기회를 놓친다",
-                   fit="safer", top_n=300, n_select=5),
-        Hypothesis(id="C", nickname="성장에 베팅",
-                   hypothesis="이익이 빠르게 크는 회사는 높은 수익을 줄 수 있지만 크게 출렁일 것이다",
-                   intuition="손님이 늘고 있는 가게에 미리 투자하기",
-                   used_factors={"epsgrowth": 2.0, "netIncomeGrowth": 1.0, "marketCap": -1.0},
-                   risk_scenarios=["2022년 금리 인상기처럼 -30% 이상 급락 가능"],
-                   counter_argument="과거의 성장이 미래를 보장하지 않는다",
-                   fit="aggressive", top_n=300, n_select=10),
+        hyp_b,
+        hyp_c,
     ]
     md = "\n\n".join(
         f"## 가설 {h.id}. {h.nickname}\n\n**가설**: {h.hypothesis}\n\n**왜 그럴까**: {h.intuition}\n\n"

@@ -1,10 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface Props extends ComponentProps<typeof motion.button> {
   children: ReactNode;
   variant?: "primary" | "secondary";
   size?: "md" | "lg";
@@ -24,7 +24,7 @@ export function GradientButton({ children, className, variant = "primary", size 
       whileTap={{ y: 0, scale: 0.98 }}
       transition={{ duration: 0.15 }}
       className={cn(base, sizes[size], variants[variant], className)}
-      {...(props as any)}
+      {...props}
     >
       {children}
     </motion.button>

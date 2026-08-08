@@ -62,6 +62,26 @@ variable "anthropic_api_key" {
   sensitive   = true
 }
 
+variable "openai_api_key" {
+  description = "OpenAI API 키"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "gemini_api_key" {
+  description = "Gemini API 키 (OpenAI 호환 엔드포인트로 호출, core/llm_client.py 참고)"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "llm_provider" {
+  description = "가설/설명 생성에 쓸 LLM 공급자: openai 또는 gemini (core/llm_client.py의 LLM_PROVIDER)"
+  type        = string
+  default     = "openai"
+}
+
 variable "jwt_secret" {
   description = "로그인 JWT 서명 키. 반드시 무작위 긴 문자열로(예: `openssl rand -hex 32`) — 유출되면 누구나 토큰을 위조할 수 있다."
   type        = string

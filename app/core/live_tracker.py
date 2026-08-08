@@ -39,6 +39,16 @@ from test_fmp import get  # .env 로드 + apikey 부착 GET 헬퍼 재사용  # 
 TRACK_DIR = Path(__file__).resolve().parents[1] / "data" / "live_tracking"
 FX_BASE_URL = "https://api.frankfurter.app"
 
+# 조회할 때마다 종목별로 FMP를, 매번 Frankfurter를 새로 부르면 느리고(종목당 sleep 0.15초씩
+# 누적) 레이트리밋에도 취약하다 — 추적 화면을 자주 열어봐도 실제로 값이 15분 넘게 안 바뀔
+# 수 있다는 피드백을 반영해 메모리 캐시(TTL)를 둔다. 배포가 태스크 1개(EFS 파일 기반, 동시
+# 쓰기 문제 때문에 desired_count=1 유지 — infra/variables.tf 참고)라 인스턴스 하나짜리
+# 딕셔너리 캐시로도 실제로 공유돼서 충분하다. Redis 같은 외부 캐시는 지금 규모엔 과하다.
+CACHE_TTL_SECONDS = 15 * 60
+_FX_HISTORY_START = "2025-01-01"  # 이 캐시 범위가 실제 추적 시작일보다 항상 앞서 있으면 됨
+_price_cache: dict[str, tuple[float, "pd.Series | None"]] = {}
+_fx_cache: dict[str, tuple[float, "pd.Series | None"]] = {}
+
 
 @dataclass
 class TrackingStatus:
@@ -62,38 +72,61 @@ def _fetch_price_history(symbol: str) -> pd.Series | None:
 
     최신가와 히스토리 그래프를 한 번의 호출로 같이 얻으려고 전체 시계열을 받아
     마지막 값을 현재가로도 재사용한다 (호출 수를 늘리지 않기 위함).
+    CACHE_TTL_SECONDS 이내 재요청은 캐시를 그대로 돌려주고 FMP를 다시 부르지 않는다.
     """
+    now = time.time()
+    cached = _price_cache.get(symbol)
+    if cached and now - cached[0] < CACHE_TTL_SECONDS:
+        return cached[1]
     try:
         _, _, r = get("historical-price-eod/full", symbol=symbol)
         if r.status_code != 200:
-            return None
-        data = r.json()
-        if not data:
-            return None
-        df = pd.DataFrame(data)
-        df["date"] = pd.to_datetime(df["date"])
-        df = df.sort_values("date").set_index("date")
-        return df["close"]
+            result = None
+        else:
+            data = r.json()
+            if not data:
+                result = None
+            else:
+                df = pd.DataFrame(data)
+                df["date"] = pd.to_datetime(df["date"])
+                df = df.sort_values("date").set_index("date")
+                result = df["close"]
     except Exception:
-        return None
+        result = None
+    # 실패(None)했을 때도 캐시해서, API가 계속 안 되는 동안 매 요청마다 재시도로
+    # 지연되지 않게 한다 — 다만 실패는 TTL을 짧게 둬서 복구를 빨리 반영한다.
+    _price_cache[symbol] = (now if result is not None else now - CACHE_TTL_SECONDS + 60, result)
+    return result
+
+
+def _fetch_fx_history_full() -> pd.Series | None:
+    """_FX_HISTORY_START부터 오늘까지 전체 USD/KRW 환율(Frankfurter). TTL 캐시 적용."""
+    now = time.time()
+    cached = _fx_cache.get("full")
+    if cached and now - cached[0] < CACHE_TTL_SECONDS:
+        return cached[1]
+    try:
+        end = datetime.now().strftime("%Y-%m-%d")
+        resp = requests.get(f"{FX_BASE_URL}/{_FX_HISTORY_START}..{end}",
+                             params={"from": "USD", "to": "KRW"}, timeout=15)
+        if resp.status_code != 200:
+            result = None
+        else:
+            rates = resp.json().get("rates", {})
+            result = pd.Series({pd.Timestamp(d): v["KRW"] for d, v in rates.items()}).sort_index() if rates else None
+    except Exception:
+        result = None
+    _fx_cache["full"] = (now if result is not None else now - CACHE_TTL_SECONDS + 60, result)
+    return result
 
 
 def _fetch_fx_history(since: date) -> pd.Series | None:
-    """진입일 이후 일별 USD/KRW 환율(Frankfurter, 무료·키 불필요). 실패 시 None."""
-    try:
-        end = datetime.now().strftime("%Y-%m-%d")
-        start_str = since.strftime("%Y-%m-%d")
-        resp = requests.get(f"{FX_BASE_URL}/{start_str}..{end}",
-                             params={"from": "USD", "to": "KRW"}, timeout=15)
-        if resp.status_code != 200:
-            return None
-        rates = resp.json().get("rates", {})
-        if not rates:
-            return None
-        s = pd.Series({pd.Timestamp(d): v["KRW"] for d, v in rates.items()}).sort_index()
-        return s
-    except Exception:
+    """진입일 이후 일별 USD/KRW 환율. 내부적으로 캐시된 전체 구간에서 잘라 쓴다."""
+    full = _fetch_fx_history_full()
+    if full is None:
         return None
+    sliced = full[full.index.date >= since]
+    return sliced if not sliced.empty else None
 
 
 def can_track(source: str) -> bool:
@@ -133,7 +166,10 @@ def start_tracking(hyp: Hypothesis, monthly_krw: float, panel: pd.DataFrame, sou
         "nickname": hyp.nickname,
         "used_factors": hyp.used_factors,
         "monthly_krw": monthly_krw,
-        "started_at": str(latest_date.date()),
+        # latest_date는 월간 패널의 월말 라벨(예: 2026-08-31)이라 실제 오늘 날짜가 아니다 —
+        # 여기 그대로 쓰면 미래 날짜가 "추적 시작일"로 기록되어, 환율/시세를 그 이후로
+        # 조회할 때 시작일이 종료일(오늘)보다 늦어 API가 빈 결과/404를 준다.
+        "started_at": str(date.today()),
         "created_at": datetime.now().isoformat(),
         "holdings": holdings,
         "history": [],  # 매 refresh_tracking 호출마다 스냅샷 1건 추가

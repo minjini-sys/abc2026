@@ -135,11 +135,14 @@ resource "aws_ecs_task_definition" "api" {
     }]
     environment = [
       { name = "CORS_ORIGINS", value = "https://${var.domain_name},https://www.${var.domain_name}" },
+      { name = "LLM_PROVIDER", value = var.llm_provider },
     ]
     secrets = [
       { name = "FMP_API_KEY", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:FMP_API_KEY::" },
       { name = "FRED_API_KEY", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:FRED_API_KEY::" },
       { name = "ANTHROPIC_API_KEY", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:ANTHROPIC_API_KEY::" },
+      { name = "OPENAI_API_KEY", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:OPENAI_API_KEY::" },
+      { name = "GEMINI_API_KEY", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:GEMINI_API_KEY::" },
       { name = "DATABASE_URL", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:DATABASE_URL::" },
       { name = "JWT_SECRET", valueFrom = "${aws_secretsmanager_secret.api_keys.arn}:JWT_SECRET::" },
     ]

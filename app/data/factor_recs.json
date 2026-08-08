@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-08-04",
+  "generated_at": "2026-08-05",
   "universe": {
     "source": "FMP",
-    "n_symbols": 40,
-    "start": "2006-09-30",
+    "n_symbols": 161,
+    "start": "2005-01-31",
     "end": "2026-08-31"
   },
   "current_regime": "Expansion",
@@ -14,207 +14,221 @@
       "low": {
         "low": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
-            "operatingIncomeGrowth": 1.0
+            "freeCashFlow": 2.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
             "debtToEquityRatio": "부채비율",
-            "operatingIncomeGrowth": "영업이익 성장률"
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.076, ICIR +0.37, 적중률 64% (228개월) → 채택",
-            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "12-1개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "영업이익 성장률: 평균 IC +0.015, ICIR +0.07, 적중률 52% (228개월) → 채택"
+            "잉여현금흐름: 평균 IC +0.053, ICIR +0.42, 적중률 71% (228개월) → 채택",
+            "부채비율: 평균 IC +0.037, ICIR +0.29, 적중률 62% (228개월) → 채택",
+            "PER: 평균 IC +0.036, ICIR +0.27, 적중률 61% (228개월) → 채택",
+            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.7,
-            "mdd_pct": -16.4,
-            "sharpe": 1.25
+            "cagr_pct": 14.1,
+            "mdd_pct": -26.1,
+            "sharpe": 1.07
           }
         },
         "medium": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
-            "operatingIncomeGrowth": 1.0
+            "freeCashFlow": 2.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
             "debtToEquityRatio": "부채비율",
-            "operatingIncomeGrowth": "영업이익 성장률"
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.076, ICIR +0.37, 적중률 64% (228개월) → 채택",
-            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "12-1개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "영업이익 성장률: 평균 IC +0.015, ICIR +0.07, 적중률 52% (228개월) → 채택"
+            "잉여현금흐름: 평균 IC +0.053, ICIR +0.42, 적중률 71% (228개월) → 채택",
+            "부채비율: 평균 IC +0.037, ICIR +0.29, 적중률 62% (228개월) → 채택",
+            "PER: 평균 IC +0.036, ICIR +0.27, 적중률 61% (228개월) → 채택",
+            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.7,
-            "mdd_pct": -16.4,
-            "sharpe": 1.25
+            "cagr_pct": 14.1,
+            "mdd_pct": -26.1,
+            "sharpe": 1.07
           }
         },
         "high": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
-            "operatingIncomeGrowth": 1.0
+            "freeCashFlow": 2.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
             "debtToEquityRatio": "부채비율",
-            "operatingIncomeGrowth": "영업이익 성장률"
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.076, ICIR +0.37, 적중률 64% (228개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.053, ICIR +0.42, 적중률 71% (228개월) → 채택",
+            "부채비율: 평균 IC +0.037, ICIR +0.29, 적중률 62% (228개월) → 채택",
             "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "12-1개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "영업이익 성장률: 평균 IC +0.015, ICIR +0.07, 적중률 52% (228개월) → 채택"
+            "PER: 평균 IC +0.036, ICIR +0.27, 적중률 61% (228개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.7,
-            "mdd_pct": -16.4,
-            "sharpe": 1.25
+            "cagr_pct": 14.1,
+            "mdd_pct": -26.1,
+            "sharpe": 1.07
           }
         }
       },
       "medium": {
         "low": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
-            "momentum_6m": 1.0,
-            "operatingIncomeGrowth": 1.0
+            "freeCashFlow": 2.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
             "debtToEquityRatio": "부채비율",
-            "momentum_6m": "6개월 모멘텀",
-            "operatingIncomeGrowth": "영업이익 성장률"
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.076, ICIR +0.37, 적중률 64% (228개월) → 채택",
-            "6개월 모멘텀: 평균 IC +0.035, ICIR +0.14, 적중률 53% (222개월) → 채택",
-            "12-1개월 모멘텀: 6개월 모멘텀와(과) IC 상관 +0.70로 역할이 겹쳐 제외",
-            "영업이익 성장률: 평균 IC +0.015, ICIR +0.07, 적중률 52% (228개월) → 채택"
+            "잉여현금흐름: 평균 IC +0.053, ICIR +0.42, 적중률 71% (228개월) → 채택",
+            "부채비율: 평균 IC +0.037, ICIR +0.29, 적중률 62% (228개월) → 채택",
+            "PER: 평균 IC +0.036, ICIR +0.27, 적중률 61% (228개월) → 채택",
+            "6개월 모멘텀: 예측력은 있으나 성향(medium)과 맞지 않아 제외"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.4,
-            "mdd_pct": -18.4,
-            "sharpe": 1.24
+            "cagr_pct": 14.1,
+            "mdd_pct": -26.1,
+            "sharpe": 1.07
           }
         },
         "medium": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
-            "momentum_6m": 1.0,
-            "operatingIncomeGrowth": 1.0
+            "freeCashFlow": 2.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0,
+            "momentum_6m": 1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
             "debtToEquityRatio": "부채비율",
-            "momentum_6m": "6개월 모멘텀",
-            "operatingIncomeGrowth": "영업이익 성장률"
+            "priceToEarningsRatio": "PER",
+            "momentum_6m": "6개월 모멘텀"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.076, ICIR +0.37, 적중률 64% (228개월) → 채택",
-            "6개월 모멘텀: 평균 IC +0.035, ICIR +0.14, 적중률 53% (222개월) → 채택",
-            "12-1개월 모멘텀: 6개월 모멘텀와(과) IC 상관 +0.70로 역할이 겹쳐 제외",
-            "영업이익 성장률: 평균 IC +0.015, ICIR +0.07, 적중률 52% (228개월) → 채택"
+            "잉여현금흐름: 평균 IC +0.053, ICIR +0.42, 적중률 71% (228개월) → 채택",
+            "부채비율: 평균 IC +0.037, ICIR +0.29, 적중률 62% (228개월) → 채택",
+            "PER: 평균 IC +0.036, ICIR +0.27, 적중률 61% (228개월) → 채택",
+            "6개월 모멘텀: 평균 IC +0.005, ICIR +0.03, 적중률 59% (222개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.4,
-            "mdd_pct": -18.4,
-            "sharpe": 1.24
+            "cagr_pct": 12.9,
+            "mdd_pct": -27.2,
+            "sharpe": 1.01
           }
         },
         "high": {
           "used_factors": {
             "momentum_6m": 2.0,
-            "operatingIncomeGrowth": 1.0,
-            "debtToEquityRatio": -1.0
+            "freeCashFlow": 1.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
             "momentum_6m": "6개월 모멘텀",
-            "operatingIncomeGrowth": "영업이익 성장률",
-            "debtToEquityRatio": "부채비율"
+            "freeCashFlow": "잉여현금흐름",
+            "debtToEquityRatio": "부채비율",
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "6개월 모멘텀: 평균 IC +0.035, ICIR +0.14, 적중률 53% (222개월) → 채택",
-            "12-1개월 모멘텀: 6개월 모멘텀와(과) IC 상관 +0.70로 역할이 겹쳐 제외",
-            "영업이익 성장률: 평균 IC +0.015, ICIR +0.07, 적중률 52% (228개월) → 채택",
-            "부채비율: 평균 IC +0.076, ICIR +0.37, 적중률 64% (228개월) → 채택"
+            "6개월 모멘텀: 평균 IC +0.005, ICIR +0.03, 적중률 59% (222개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.053, ICIR +0.42, 적중률 71% (228개월) → 채택",
+            "부채비율: 평균 IC +0.037, ICIR +0.29, 적중률 62% (228개월) → 채택",
+            "PER: 평균 IC +0.036, ICIR +0.27, 적중률 61% (228개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 18.0,
-            "mdd_pct": -14.0,
-            "sharpe": 1.33
+            "cagr_pct": 13.2,
+            "mdd_pct": -23.7,
+            "sharpe": 0.99
           }
         }
       },
       "high": {
         "low": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
-            "momentum_6m": 1.0,
-            "operatingIncomeGrowth": 1.0
+            "freeCashFlow": 2.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
             "debtToEquityRatio": "부채비율",
-            "momentum_6m": "6개월 모멘텀",
-            "operatingIncomeGrowth": "영업이익 성장률"
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.076, ICIR +0.37, 적중률 64% (228개월) → 채택",
-            "6개월 모멘텀: 평균 IC +0.035, ICIR +0.14, 적중률 53% (222개월) → 채택",
-            "12-1개월 모멘텀: 6개월 모멘텀와(과) IC 상관 +0.70로 역할이 겹쳐 제외",
-            "영업이익 성장률: 평균 IC +0.015, ICIR +0.07, 적중률 52% (228개월) → 채택"
+            "잉여현금흐름: 평균 IC +0.053, ICIR +0.42, 적중률 71% (228개월) → 채택",
+            "부채비율: 평균 IC +0.037, ICIR +0.29, 적중률 62% (228개월) → 채택",
+            "6개월 모멘텀: 예측력은 있으나 성향(high)과 맞지 않아 제외",
+            "PER: 평균 IC +0.036, ICIR +0.27, 적중률 61% (228개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.4,
-            "mdd_pct": -18.4,
-            "sharpe": 1.24
+            "cagr_pct": 14.1,
+            "mdd_pct": -26.1,
+            "sharpe": 1.07
           }
         },
         "medium": {
           "used_factors": {
             "momentum_6m": 2.0,
-            "operatingIncomeGrowth": 1.0,
-            "debtToEquityRatio": -1.0
+            "freeCashFlow": 1.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
             "momentum_6m": "6개월 모멘텀",
-            "operatingIncomeGrowth": "영업이익 성장률",
-            "debtToEquityRatio": "부채비율"
+            "freeCashFlow": "잉여현금흐름",
+            "debtToEquityRatio": "부채비율",
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "6개월 모멘텀: 평균 IC +0.035, ICIR +0.14, 적중률 53% (222개월) → 채택",
-            "12-1개월 모멘텀: 6개월 모멘텀와(과) IC 상관 +0.70로 역할이 겹쳐 제외",
-            "영업이익 성장률: 평균 IC +0.015, ICIR +0.07, 적중률 52% (228개월) → 채택",
-            "부채비율: 평균 IC +0.076, ICIR +0.37, 적중률 64% (228개월) → 채택"
+            "6개월 모멘텀: 평균 IC +0.005, ICIR +0.03, 적중률 59% (222개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.053, ICIR +0.42, 적중률 71% (228개월) → 채택",
+            "부채비율: 평균 IC +0.037, ICIR +0.29, 적중률 62% (228개월) → 채택",
+            "PER: 평균 IC +0.036, ICIR +0.27, 적중률 61% (228개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 18.0,
-            "mdd_pct": -14.0,
-            "sharpe": 1.33
+            "cagr_pct": 13.2,
+            "mdd_pct": -23.7,
+            "sharpe": 0.99
           }
         },
         "high": {
           "used_factors": {
             "momentum_6m": 2.0,
-            "operatingIncomeGrowth": 1.0,
-            "debtToEquityRatio": -1.0
+            "freeCashFlow": 1.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
             "momentum_6m": "6개월 모멘텀",
-            "operatingIncomeGrowth": "영업이익 성장률",
-            "debtToEquityRatio": "부채비율"
+            "freeCashFlow": "잉여현금흐름",
+            "debtToEquityRatio": "부채비율",
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "6개월 모멘텀: 평균 IC +0.035, ICIR +0.14, 적중률 53% (222개월) → 채택",
-            "12-1개월 모멘텀: 6개월 모멘텀와(과) IC 상관 +0.70로 역할이 겹쳐 제외",
-            "영업이익 성장률: 평균 IC +0.015, ICIR +0.07, 적중률 52% (228개월) → 채택",
-            "부채비율: 평균 IC +0.076, ICIR +0.37, 적중률 64% (228개월) → 채택"
+            "6개월 모멘텀: 평균 IC +0.005, ICIR +0.03, 적중률 59% (222개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.053, ICIR +0.42, 적중률 71% (228개월) → 채택",
+            "부채비율: 평균 IC +0.037, ICIR +0.29, 적중률 62% (228개월) → 채택",
+            "PER: 평균 IC +0.036, ICIR +0.27, 적중률 61% (228개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 18.0,
-            "mdd_pct": -14.0,
-            "sharpe": 1.33
+            "cagr_pct": 13.2,
+            "mdd_pct": -23.7,
+            "sharpe": 0.99
           }
         }
       }
@@ -224,70 +238,78 @@
         "low": {
           "used_factors": {
             "debtToEquityRatio": -2.0,
+            "freeCashFlow": 1.0,
+            "priceToEarningsRatio": -1.0,
             "operatingIncomeGrowth": 1.0
           },
           "factor_names": {
             "debtToEquityRatio": "부채비율",
+            "freeCashFlow": "잉여현금흐름",
+            "priceToEarningsRatio": "PER",
             "operatingIncomeGrowth": "영업이익 성장률"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.129, ICIR +0.77, 적중률 76% (204개월) → 채택",
-            "12-1개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "영업이익 성장률: 평균 IC +0.082, ICIR +0.39, 적중률 67% (204개월) → 채택",
-            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "EPS 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "순이익 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외"
+            "부채비율: 평균 IC +0.080, ICIR +0.75, 적중률 75% (204개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.084, ICIR +0.75, 적중률 78% (204개월) → 채택",
+            "PER: 평균 IC +0.065, ICIR +0.66, 적중률 78% (204개월) → 채택",
+            "EV/EBITDA: PER와(과) IC 상관 +0.50로 역할이 겹쳐 제외",
+            "영업이익 성장률: 평균 IC +0.014, ICIR +0.13, 적중률 53% (204개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.7,
-            "mdd_pct": -16.4,
-            "sharpe": 1.25
+            "cagr_pct": 14.3,
+            "mdd_pct": -22.2,
+            "sharpe": 1.07
           }
         },
         "medium": {
           "used_factors": {
             "debtToEquityRatio": -2.0,
+            "freeCashFlow": 1.0,
+            "priceToEarningsRatio": -1.0,
             "operatingIncomeGrowth": 1.0
           },
           "factor_names": {
             "debtToEquityRatio": "부채비율",
+            "freeCashFlow": "잉여현금흐름",
+            "priceToEarningsRatio": "PER",
             "operatingIncomeGrowth": "영업이익 성장률"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.129, ICIR +0.77, 적중률 76% (204개월) → 채택",
-            "12-1개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "영업이익 성장률: 평균 IC +0.082, ICIR +0.39, 적중률 67% (204개월) → 채택",
-            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "EPS 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "순이익 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외"
+            "부채비율: 평균 IC +0.080, ICIR +0.75, 적중률 75% (204개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.084, ICIR +0.75, 적중률 78% (204개월) → 채택",
+            "PER: 평균 IC +0.065, ICIR +0.66, 적중률 78% (204개월) → 채택",
+            "EV/EBITDA: PER와(과) IC 상관 +0.50로 역할이 겹쳐 제외",
+            "영업이익 성장률: 평균 IC +0.014, ICIR +0.13, 적중률 53% (204개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.7,
-            "mdd_pct": -16.4,
-            "sharpe": 1.25
+            "cagr_pct": 14.3,
+            "mdd_pct": -22.2,
+            "sharpe": 1.07
           }
         },
         "high": {
           "used_factors": {
             "debtToEquityRatio": -2.0,
-            "operatingIncomeGrowth": 1.0
+            "freeCashFlow": 1.0,
+            "operatingIncomeGrowth": 1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
             "debtToEquityRatio": "부채비율",
-            "operatingIncomeGrowth": "영업이익 성장률"
+            "freeCashFlow": "잉여현금흐름",
+            "operatingIncomeGrowth": "영업이익 성장률",
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.129, ICIR +0.77, 적중률 76% (204개월) → 채택",
-            "12-1개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "영업이익 성장률: 평균 IC +0.082, ICIR +0.39, 적중률 67% (204개월) → 채택",
-            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "EPS 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "순이익 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외"
+            "부채비율: 평균 IC +0.080, ICIR +0.75, 적중률 75% (204개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.084, ICIR +0.75, 적중률 78% (204개월) → 채택",
+            "영업이익 성장률: 평균 IC +0.014, ICIR +0.13, 적중률 53% (204개월) → 채택",
+            "PER: 평균 IC +0.065, ICIR +0.66, 적중률 78% (204개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.7,
-            "mdd_pct": -16.4,
-            "sharpe": 1.25
+            "cagr_pct": 14.3,
+            "mdd_pct": -22.2,
+            "sharpe": 1.06
           }
         }
       },
@@ -295,78 +317,78 @@
         "low": {
           "used_factors": {
             "debtToEquityRatio": -2.0,
-            "momentum_12_1": 1.0,
-            "operatingIncomeGrowth": 1.0,
-            "momentum_6m": 1.0
+            "freeCashFlow": 1.0,
+            "priceToEarningsRatio": -1.0,
+            "operatingIncomeGrowth": 1.0
           },
           "factor_names": {
             "debtToEquityRatio": "부채비율",
-            "momentum_12_1": "12-1개월 모멘텀",
-            "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_6m": "6개월 모멘텀"
+            "freeCashFlow": "잉여현금흐름",
+            "priceToEarningsRatio": "PER",
+            "operatingIncomeGrowth": "영업이익 성장률"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.129, ICIR +0.77, 적중률 76% (204개월) → 채택",
-            "12-1개월 모멘텀: 평균 IC +0.089, ICIR +0.39, 적중률 67% (192개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.082, ICIR +0.39, 적중률 67% (204개월) → 채택",
-            "6개월 모멘텀: 평균 IC +0.075, ICIR +0.31, 적중률 64% (198개월) → 채택"
+            "부채비율: 평균 IC +0.080, ICIR +0.75, 적중률 75% (204개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.084, ICIR +0.75, 적중률 78% (204개월) → 채택",
+            "PER: 평균 IC +0.065, ICIR +0.66, 적중률 78% (204개월) → 채택",
+            "EV/EBITDA: PER와(과) IC 상관 +0.50로 역할이 겹쳐 제외",
+            "영업이익 성장률: 평균 IC +0.014, ICIR +0.13, 적중률 53% (204개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 17.4,
-            "mdd_pct": -15.4,
-            "sharpe": 1.34
+            "cagr_pct": 14.3,
+            "mdd_pct": -22.2,
+            "sharpe": 1.07
           }
         },
         "medium": {
           "used_factors": {
             "debtToEquityRatio": -2.0,
-            "momentum_12_1": 1.0,
-            "operatingIncomeGrowth": 1.0,
-            "momentum_6m": 1.0
+            "freeCashFlow": 1.0,
+            "priceToEarningsRatio": -1.0,
+            "operatingIncomeGrowth": 1.0
           },
           "factor_names": {
             "debtToEquityRatio": "부채비율",
-            "momentum_12_1": "12-1개월 모멘텀",
-            "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_6m": "6개월 모멘텀"
+            "freeCashFlow": "잉여현금흐름",
+            "priceToEarningsRatio": "PER",
+            "operatingIncomeGrowth": "영업이익 성장률"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.129, ICIR +0.77, 적중률 76% (204개월) → 채택",
-            "12-1개월 모멘텀: 평균 IC +0.089, ICIR +0.39, 적중률 67% (192개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.082, ICIR +0.39, 적중률 67% (204개월) → 채택",
-            "6개월 모멘텀: 평균 IC +0.075, ICIR +0.31, 적중률 64% (198개월) → 채택"
+            "부채비율: 평균 IC +0.080, ICIR +0.75, 적중률 75% (204개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.084, ICIR +0.75, 적중률 78% (204개월) → 채택",
+            "PER: 평균 IC +0.065, ICIR +0.66, 적중률 78% (204개월) → 채택",
+            "EV/EBITDA: PER와(과) IC 상관 +0.50로 역할이 겹쳐 제외",
+            "영업이익 성장률: 평균 IC +0.014, ICIR +0.13, 적중률 53% (204개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 17.4,
-            "mdd_pct": -15.4,
-            "sharpe": 1.34
+            "cagr_pct": 14.3,
+            "mdd_pct": -22.2,
+            "sharpe": 1.07
           }
         },
         "high": {
           "used_factors": {
-            "momentum_12_1": 2.0,
-            "operatingIncomeGrowth": 1.0,
-            "momentum_6m": 1.0,
-            "debtToEquityRatio": -1.0
+            "operatingIncomeGrowth": 2.0,
+            "debtToEquityRatio": -1.0,
+            "freeCashFlow": 1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
-            "momentum_12_1": "12-1개월 모멘텀",
             "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_6m": "6개월 모멘텀",
-            "debtToEquityRatio": "부채비율"
+            "debtToEquityRatio": "부채비율",
+            "freeCashFlow": "잉여현금흐름",
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "12-1개월 모멘텀: 평균 IC +0.089, ICIR +0.39, 적중률 67% (192개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.082, ICIR +0.39, 적중률 67% (204개월) → 채택",
-            "6개월 모멘텀: 평균 IC +0.075, ICIR +0.31, 적중률 64% (198개월) → 채택",
-            "EPS 성장률: 영업이익 성장률와(과) IC 상관 +0.87로 역할이 겹쳐 제외",
-            "순이익 성장률: 영업이익 성장률와(과) IC 상관 +0.88로 역할이 겹쳐 제외",
-            "부채비율: 평균 IC +0.129, ICIR +0.77, 적중률 76% (204개월) → 채택"
+            "영업이익 성장률: 평균 IC +0.014, ICIR +0.13, 적중률 53% (204개월) → 채택",
+            "부채비율: 평균 IC +0.080, ICIR +0.75, 적중률 75% (204개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.084, ICIR +0.75, 적중률 78% (204개월) → 채택",
+            "PER: 평균 IC +0.065, ICIR +0.66, 적중률 78% (204개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 17.3,
-            "mdd_pct": -15.9,
-            "sharpe": 1.29
+            "cagr_pct": 14.6,
+            "mdd_pct": -22.4,
+            "sharpe": 1.08
           }
         }
       },
@@ -374,80 +396,76 @@
         "low": {
           "used_factors": {
             "debtToEquityRatio": -2.0,
-            "momentum_12_1": 1.0,
+            "freeCashFlow": 1.0,
             "operatingIncomeGrowth": 1.0,
-            "momentum_6m": 1.0
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
             "debtToEquityRatio": "부채비율",
-            "momentum_12_1": "12-1개월 모멘텀",
+            "freeCashFlow": "잉여현금흐름",
             "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_6m": "6개월 모멘텀"
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.129, ICIR +0.77, 적중률 76% (204개월) → 채택",
-            "12-1개월 모멘텀: 평균 IC +0.089, ICIR +0.39, 적중률 67% (192개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.082, ICIR +0.39, 적중률 67% (204개월) → 채택",
-            "6개월 모멘텀: 평균 IC +0.075, ICIR +0.31, 적중률 64% (198개월) → 채택"
+            "부채비율: 평균 IC +0.080, ICIR +0.75, 적중률 75% (204개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.084, ICIR +0.75, 적중률 78% (204개월) → 채택",
+            "영업이익 성장률: 평균 IC +0.014, ICIR +0.13, 적중률 53% (204개월) → 채택",
+            "PER: 평균 IC +0.065, ICIR +0.66, 적중률 78% (204개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 17.4,
-            "mdd_pct": -15.4,
-            "sharpe": 1.34
+            "cagr_pct": 14.3,
+            "mdd_pct": -22.2,
+            "sharpe": 1.06
           }
         },
         "medium": {
           "used_factors": {
-            "momentum_12_1": 2.0,
-            "operatingIncomeGrowth": 1.0,
-            "momentum_6m": 1.0,
-            "debtToEquityRatio": -1.0
+            "operatingIncomeGrowth": 2.0,
+            "debtToEquityRatio": -1.0,
+            "freeCashFlow": 1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
-            "momentum_12_1": "12-1개월 모멘텀",
             "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_6m": "6개월 모멘텀",
-            "debtToEquityRatio": "부채비율"
+            "debtToEquityRatio": "부채비율",
+            "freeCashFlow": "잉여현금흐름",
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "12-1개월 모멘텀: 평균 IC +0.089, ICIR +0.39, 적중률 67% (192개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.082, ICIR +0.39, 적중률 67% (204개월) → 채택",
-            "6개월 모멘텀: 평균 IC +0.075, ICIR +0.31, 적중률 64% (198개월) → 채택",
-            "EPS 성장률: 영업이익 성장률와(과) IC 상관 +0.87로 역할이 겹쳐 제외",
-            "순이익 성장률: 영업이익 성장률와(과) IC 상관 +0.88로 역할이 겹쳐 제외",
-            "부채비율: 평균 IC +0.129, ICIR +0.77, 적중률 76% (204개월) → 채택"
+            "영업이익 성장률: 평균 IC +0.014, ICIR +0.13, 적중률 53% (204개월) → 채택",
+            "부채비율: 평균 IC +0.080, ICIR +0.75, 적중률 75% (204개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.084, ICIR +0.75, 적중률 78% (204개월) → 채택",
+            "PER: 평균 IC +0.065, ICIR +0.66, 적중률 78% (204개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 17.3,
-            "mdd_pct": -15.9,
-            "sharpe": 1.29
+            "cagr_pct": 14.6,
+            "mdd_pct": -22.4,
+            "sharpe": 1.08
           }
         },
         "high": {
           "used_factors": {
-            "momentum_12_1": 2.0,
-            "operatingIncomeGrowth": 1.0,
-            "momentum_6m": 1.0,
-            "debtToEquityRatio": -1.0
+            "operatingIncomeGrowth": 2.0,
+            "debtToEquityRatio": -1.0,
+            "freeCashFlow": 1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
-            "momentum_12_1": "12-1개월 모멘텀",
             "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_6m": "6개월 모멘텀",
-            "debtToEquityRatio": "부채비율"
+            "debtToEquityRatio": "부채비율",
+            "freeCashFlow": "잉여현금흐름",
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "12-1개월 모멘텀: 평균 IC +0.089, ICIR +0.39, 적중률 67% (192개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.082, ICIR +0.39, 적중률 67% (204개월) → 채택",
-            "6개월 모멘텀: 평균 IC +0.075, ICIR +0.31, 적중률 64% (198개월) → 채택",
-            "EPS 성장률: 영업이익 성장률와(과) IC 상관 +0.87로 역할이 겹쳐 제외",
-            "순이익 성장률: 영업이익 성장률와(과) IC 상관 +0.88로 역할이 겹쳐 제외",
-            "부채비율: 평균 IC +0.129, ICIR +0.77, 적중률 76% (204개월) → 채택"
+            "영업이익 성장률: 평균 IC +0.014, ICIR +0.13, 적중률 53% (204개월) → 채택",
+            "부채비율: 평균 IC +0.080, ICIR +0.75, 적중률 75% (204개월) → 채택",
+            "잉여현금흐름: 평균 IC +0.084, ICIR +0.75, 적중률 78% (204개월) → 채택",
+            "PER: 평균 IC +0.065, ICIR +0.66, 적중률 78% (204개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 17.3,
-            "mdd_pct": -15.9,
-            "sharpe": 1.29
+            "cagr_pct": 14.6,
+            "mdd_pct": -22.4,
+            "sharpe": 1.08
           }
         }
       }
@@ -456,225 +474,248 @@
       "low": {
         "low": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
+            "freeCashFlow": 2.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0,
             "operatingIncomeGrowth": 1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
             "debtToEquityRatio": "부채비율",
+            "priceToEarningsRatio": "PER",
             "operatingIncomeGrowth": "영업이익 성장률"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.179, ICIR +1.09, 적중률 88% (180개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.130, ICIR +0.72, 적중률 77% (180개월) → 채택",
-            "12-1개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
+            "잉여현금흐름: 평균 IC +0.106, ICIR +1.03, 적중률 82% (180개월) → 채택",
+            "부채비율: 평균 IC +0.064, ICIR +0.72, 적중률 74% (180개월) → 채택",
+            "PER: 평균 IC +0.082, ICIR +0.87, 적중률 80% (180개월) → 채택",
+            "EV/EBITDA: 잉여현금흐름와(과) IC 상관 +0.76로 역할이 겹쳐 제외",
             "EPS 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "순이익 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외"
+            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
+            "영업이익 성장률: 평균 IC +0.001, ICIR +0.01, 적중률 42% (180개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.7,
-            "mdd_pct": -16.4,
-            "sharpe": 1.25
+            "cagr_pct": 14.6,
+            "mdd_pct": -26.8,
+            "sharpe": 1.07
           }
         },
         "medium": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
+            "freeCashFlow": 2.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0,
             "operatingIncomeGrowth": 1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
             "debtToEquityRatio": "부채비율",
+            "priceToEarningsRatio": "PER",
             "operatingIncomeGrowth": "영업이익 성장률"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.179, ICIR +1.09, 적중률 88% (180개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.130, ICIR +0.72, 적중률 77% (180개월) → 채택",
-            "12-1개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
+            "잉여현금흐름: 평균 IC +0.106, ICIR +1.03, 적중률 82% (180개월) → 채택",
+            "부채비율: 평균 IC +0.064, ICIR +0.72, 적중률 74% (180개월) → 채택",
+            "PER: 평균 IC +0.082, ICIR +0.87, 적중률 80% (180개월) → 채택",
+            "EV/EBITDA: 잉여현금흐름와(과) IC 상관 +0.76로 역할이 겹쳐 제외",
             "EPS 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "순이익 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외"
+            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
+            "영업이익 성장률: 평균 IC +0.001, ICIR +0.01, 적중률 42% (180개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.7,
-            "mdd_pct": -16.4,
-            "sharpe": 1.25
+            "cagr_pct": 14.6,
+            "mdd_pct": -26.8,
+            "sharpe": 1.07
           }
         },
         "high": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
-            "operatingIncomeGrowth": 1.0
+            "freeCashFlow": 2.0,
+            "debtToEquityRatio": -1.0,
+            "operatingIncomeGrowth": 1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
             "debtToEquityRatio": "부채비율",
-            "operatingIncomeGrowth": "영업이익 성장률"
+            "operatingIncomeGrowth": "영업이익 성장률",
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.179, ICIR +1.09, 적중률 88% (180개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.130, ICIR +0.72, 적중률 77% (180개월) → 채택",
-            "12-1개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
+            "잉여현금흐름: 평균 IC +0.106, ICIR +1.03, 적중률 82% (180개월) → 채택",
+            "부채비율: 평균 IC +0.064, ICIR +0.72, 적중률 74% (180개월) → 채택",
             "EPS 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외",
-            "순이익 성장률: 예측력은 있으나 성향(low)과 맞지 않아 제외"
+            "6개월 모멘텀: 예측력은 있으나 성향(low)과 맞지 않아 제외",
+            "영업이익 성장률: 평균 IC +0.001, ICIR +0.01, 적중률 42% (180개월) → 채택",
+            "PER: 평균 IC +0.082, ICIR +0.87, 적중률 80% (180개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.7,
-            "mdd_pct": -16.4,
-            "sharpe": 1.25
+            "cagr_pct": 14.6,
+            "mdd_pct": -26.8,
+            "sharpe": 1.08
           }
         }
       },
       "medium": {
         "low": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
-            "operatingIncomeGrowth": 1.0,
-            "momentum_12_1": 1.0
+            "freeCashFlow": 2.0,
+            "debtToEquityRatio": -1.0,
+            "priceToEarningsRatio": -1.0,
+            "operatingIncomeGrowth": 1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
             "debtToEquityRatio": "부채비율",
-            "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_12_1": "12-1개월 모멘텀"
+            "priceToEarningsRatio": "PER",
+            "operatingIncomeGrowth": "영업이익 성장률"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.179, ICIR +1.09, 적중률 88% (180개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.130, ICIR +0.72, 적중률 77% (180개월) → 채택",
-            "12-1개월 모멘텀: 평균 IC +0.145, ICIR +0.69, 적중률 77% (168개월) → 채택",
-            "6개월 모멘텀: 12-1개월 모멘텀와(과) IC 상관 +0.52로 역할이 겹쳐 제외",
-            "EPS 성장률: 영업이익 성장률와(과) IC 상관 +0.80로 역할이 겹쳐 제외",
-            "순이익 성장률: 영업이익 성장률와(과) IC 상관 +0.83로 역할이 겹쳐 제외"
+            "잉여현금흐름: 평균 IC +0.106, ICIR +1.03, 적중률 82% (180개월) → 채택",
+            "부채비율: 평균 IC +0.064, ICIR +0.72, 적중률 74% (180개월) → 채택",
+            "PER: 평균 IC +0.082, ICIR +0.87, 적중률 80% (180개월) → 채택",
+            "EV/EBITDA: 잉여현금흐름와(과) IC 상관 +0.76로 역할이 겹쳐 제외",
+            "EPS 성장률: 예측력은 있으나 성향(medium)과 맞지 않아 제외",
+            "6개월 모멘텀: 예측력은 있으나 성향(medium)과 맞지 않아 제외",
+            "영업이익 성장률: 평균 IC +0.001, ICIR +0.01, 적중률 42% (180개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 15.5,
-            "mdd_pct": -14.9,
-            "sharpe": 1.18
+            "cagr_pct": 14.6,
+            "mdd_pct": -26.8,
+            "sharpe": 1.07
           }
         },
         "medium": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
-            "operatingIncomeGrowth": 1.0,
-            "momentum_12_1": 1.0
+            "freeCashFlow": 2.0,
+            "priceToEarningsRatio": -1.0,
+            "debtToEquityRatio": -1.0,
+            "epsgrowth": 1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
+            "priceToEarningsRatio": "PER",
             "debtToEquityRatio": "부채비율",
-            "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_12_1": "12-1개월 모멘텀"
+            "epsgrowth": "EPS 성장률"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.179, ICIR +1.09, 적중률 88% (180개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.130, ICIR +0.72, 적중률 77% (180개월) → 채택",
-            "12-1개월 모멘텀: 평균 IC +0.145, ICIR +0.69, 적중률 77% (168개월) → 채택",
-            "6개월 모멘텀: 12-1개월 모멘텀와(과) IC 상관 +0.52로 역할이 겹쳐 제외",
-            "EPS 성장률: 영업이익 성장률와(과) IC 상관 +0.80로 역할이 겹쳐 제외",
-            "순이익 성장률: 영업이익 성장률와(과) IC 상관 +0.83로 역할이 겹쳐 제외"
+            "잉여현금흐름: 평균 IC +0.106, ICIR +1.03, 적중률 82% (180개월) → 채택",
+            "PER: 평균 IC +0.082, ICIR +0.87, 적중률 80% (180개월) → 채택",
+            "부채비율: 평균 IC +0.064, ICIR +0.72, 적중률 74% (180개월) → 채택",
+            "EV/EBITDA: 잉여현금흐름와(과) IC 상관 +0.76로 역할이 겹쳐 제외",
+            "EPS 성장률: 평균 IC +0.009, ICIR +0.07, 적중률 49% (180개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 15.5,
-            "mdd_pct": -14.9,
-            "sharpe": 1.18
+            "cagr_pct": 13.9,
+            "mdd_pct": -26.6,
+            "sharpe": 1.05
           }
         },
         "high": {
           "used_factors": {
-            "operatingIncomeGrowth": 2.0,
-            "momentum_12_1": 1.0,
-            "debtToEquityRatio": -1.0
+            "epsgrowth": 2.0,
+            "momentum_6m": 1.0,
+            "freeCashFlow": 1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
-            "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_12_1": "12-1개월 모멘텀",
-            "debtToEquityRatio": "부채비율"
+            "epsgrowth": "EPS 성장률",
+            "momentum_6m": "6개월 모멘텀",
+            "freeCashFlow": "잉여현금흐름",
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "영업이익 성장률: 평균 IC +0.130, ICIR +0.72, 적중률 77% (180개월) → 채택",
-            "12-1개월 모멘텀: 평균 IC +0.145, ICIR +0.69, 적중률 77% (168개월) → 채택",
-            "6개월 모멘텀: 12-1개월 모멘텀와(과) IC 상관 +0.52로 역할이 겹쳐 제외",
-            "EPS 성장률: 영업이익 성장률와(과) IC 상관 +0.80로 역할이 겹쳐 제외",
-            "순이익 성장률: 영업이익 성장률와(과) IC 상관 +0.83로 역할이 겹쳐 제외",
-            "부채비율: 평균 IC +0.179, ICIR +1.09, 적중률 88% (180개월) → 채택"
+            "EPS 성장률: 평균 IC +0.009, ICIR +0.07, 적중률 49% (180개월) → 채택",
+            "6개월 모멘텀: 평균 IC +0.007, ICIR +0.04, 적중률 57% (174개월) → 채택",
+            "영업이익 성장률: EPS 성장률와(과) IC 상관 +0.72로 역할이 겹쳐 제외",
+            "잉여현금흐름: 평균 IC +0.106, ICIR +1.03, 적중률 82% (180개월) → 채택",
+            "PER: 평균 IC +0.082, ICIR +0.87, 적중률 80% (180개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.1,
-            "mdd_pct": -16.0,
-            "sharpe": 1.19
+            "cagr_pct": 13.3,
+            "mdd_pct": -22.3,
+            "sharpe": 1.03
           }
         }
       },
       "high": {
         "low": {
           "used_factors": {
-            "debtToEquityRatio": -2.0,
+            "freeCashFlow": 2.0,
+            "debtToEquityRatio": -1.0,
             "operatingIncomeGrowth": 1.0,
-            "momentum_12_1": 1.0
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
+            "freeCashFlow": "잉여현금흐름",
             "debtToEquityRatio": "부채비율",
             "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_12_1": "12-1개월 모멘텀"
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "부채비율: 평균 IC +0.179, ICIR +1.09, 적중률 88% (180개월) → 채택",
-            "영업이익 성장률: 평균 IC +0.130, ICIR +0.72, 적중률 77% (180개월) → 채택",
-            "12-1개월 모멘텀: 평균 IC +0.145, ICIR +0.69, 적중률 77% (168개월) → 채택",
-            "6개월 모멘텀: 12-1개월 모멘텀와(과) IC 상관 +0.52로 역할이 겹쳐 제외",
-            "EPS 성장률: 영업이익 성장률와(과) IC 상관 +0.80로 역할이 겹쳐 제외",
-            "순이익 성장률: 영업이익 성장률와(과) IC 상관 +0.83로 역할이 겹쳐 제외"
+            "잉여현금흐름: 평균 IC +0.106, ICIR +1.03, 적중률 82% (180개월) → 채택",
+            "부채비율: 평균 IC +0.064, ICIR +0.72, 적중률 74% (180개월) → 채택",
+            "EPS 성장률: 예측력은 있으나 성향(high)과 맞지 않아 제외",
+            "6개월 모멘텀: 예측력은 있으나 성향(high)과 맞지 않아 제외",
+            "영업이익 성장률: 평균 IC +0.001, ICIR +0.01, 적중률 42% (180개월) → 채택",
+            "PER: 평균 IC +0.082, ICIR +0.87, 적중률 80% (180개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 15.5,
-            "mdd_pct": -14.9,
-            "sharpe": 1.18
+            "cagr_pct": 14.6,
+            "mdd_pct": -26.8,
+            "sharpe": 1.08
           }
         },
         "medium": {
           "used_factors": {
-            "operatingIncomeGrowth": 2.0,
-            "momentum_12_1": 1.0,
-            "debtToEquityRatio": -1.0
+            "epsgrowth": 2.0,
+            "momentum_6m": 1.0,
+            "freeCashFlow": 1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
-            "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_12_1": "12-1개월 모멘텀",
-            "debtToEquityRatio": "부채비율"
+            "epsgrowth": "EPS 성장률",
+            "momentum_6m": "6개월 모멘텀",
+            "freeCashFlow": "잉여현금흐름",
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "영업이익 성장률: 평균 IC +0.130, ICIR +0.72, 적중률 77% (180개월) → 채택",
-            "12-1개월 모멘텀: 평균 IC +0.145, ICIR +0.69, 적중률 77% (168개월) → 채택",
-            "6개월 모멘텀: 12-1개월 모멘텀와(과) IC 상관 +0.52로 역할이 겹쳐 제외",
-            "EPS 성장률: 영업이익 성장률와(과) IC 상관 +0.80로 역할이 겹쳐 제외",
-            "순이익 성장률: 영업이익 성장률와(과) IC 상관 +0.83로 역할이 겹쳐 제외",
-            "부채비율: 평균 IC +0.179, ICIR +1.09, 적중률 88% (180개월) → 채택"
+            "EPS 성장률: 평균 IC +0.009, ICIR +0.07, 적중률 49% (180개월) → 채택",
+            "6개월 모멘텀: 평균 IC +0.007, ICIR +0.04, 적중률 57% (174개월) → 채택",
+            "영업이익 성장률: EPS 성장률와(과) IC 상관 +0.72로 역할이 겹쳐 제외",
+            "잉여현금흐름: 평균 IC +0.106, ICIR +1.03, 적중률 82% (180개월) → 채택",
+            "PER: 평균 IC +0.082, ICIR +0.87, 적중률 80% (180개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.1,
-            "mdd_pct": -16.0,
-            "sharpe": 1.19
+            "cagr_pct": 13.3,
+            "mdd_pct": -22.3,
+            "sharpe": 1.03
           }
         },
         "high": {
           "used_factors": {
-            "operatingIncomeGrowth": 2.0,
-            "momentum_12_1": 1.0,
-            "debtToEquityRatio": -1.0
+            "epsgrowth": 2.0,
+            "momentum_6m": 1.0,
+            "freeCashFlow": 1.0,
+            "priceToEarningsRatio": -1.0
           },
           "factor_names": {
-            "operatingIncomeGrowth": "영업이익 성장률",
-            "momentum_12_1": "12-1개월 모멘텀",
-            "debtToEquityRatio": "부채비율"
+            "epsgrowth": "EPS 성장률",
+            "momentum_6m": "6개월 모멘텀",
+            "freeCashFlow": "잉여현금흐름",
+            "priceToEarningsRatio": "PER"
           },
           "reasons": [
-            "영업이익 성장률: 평균 IC +0.130, ICIR +0.72, 적중률 77% (180개월) → 채택",
-            "12-1개월 모멘텀: 평균 IC +0.145, ICIR +0.69, 적중률 77% (168개월) → 채택",
-            "6개월 모멘텀: 12-1개월 모멘텀와(과) IC 상관 +0.52로 역할이 겹쳐 제외",
-            "EPS 성장률: 영업이익 성장률와(과) IC 상관 +0.80로 역할이 겹쳐 제외",
-            "순이익 성장률: 영업이익 성장률와(과) IC 상관 +0.83로 역할이 겹쳐 제외",
-            "부채비율: 평균 IC +0.179, ICIR +1.09, 적중률 88% (180개월) → 채택"
+            "EPS 성장률: 평균 IC +0.009, ICIR +0.07, 적중률 49% (180개월) → 채택",
+            "6개월 모멘텀: 평균 IC +0.007, ICIR +0.04, 적중률 57% (174개월) → 채택",
+            "영업이익 성장률: EPS 성장률와(과) IC 상관 +0.72로 역할이 겹쳐 제외",
+            "잉여현금흐름: 평균 IC +0.106, ICIR +1.03, 적중률 82% (180개월) → 채택",
+            "PER: 평균 IC +0.082, ICIR +0.87, 적중률 80% (180개월) → 채택"
           ],
           "backtest_insample": {
-            "cagr_pct": 16.1,
-            "mdd_pct": -16.0,
-            "sharpe": 1.19
+            "cagr_pct": 13.3,
+            "mdd_pct": -22.3,
+            "sharpe": 1.03
           }
         }
       }

@@ -177,18 +177,25 @@ def suggest_combo(
     """ICIR 순으로 훑으며 (1) 평균 IC>기준 (2) 이미 뽑은 팩터들과 IC 상관 낮음
     (3) 성향 기피 목록 아님 인 팩터를 탐욕적으로 추가한다.
 
-    target_return_pct가 주어지면 그 목표수익률 구간의 선호 팩터를 risk_tolerance의
-    선호 목록에 추가한다(합집합) — 다만 기피 목록은 risk_tolerance(손실 감내도) 것만
-    유지한다. 목표수익률이 높다고 해서 "손실을 못 견딘다"고 답한 팩터 회피까지
-    뒤집지는 않는다 — 감내도는 안전 관련 신호라 수익 욕심으로 덮어쓰지 않는다는 원칙."""
+    risk_tolerance와 target_return_pct는 각자 독립적으로 선호/기피 팩터를 갖고,
+    최종 선호·기피 목록은 둘의 합집합이다 — 목표수익률이 낮으면(위험 회피와 같은
+    방향) 모멘텀/성장 팩터가 기피 목록에 추가되어 더 안전해지고, 높으면(위험 감수와
+    같은 방향) 선호 목록에 추가되어 더 공격적이 된다. 다만 risk_tolerance의 기피
+    목록은 target_return_pct로 절대 제거되지 않는다 — "손실을 못 견딘다"고 답한
+    사람이 목표수익률을 높게 잡았다고 해서 그 회피가 사라지면 안 되기 때문이다
+    (감내도는 안전 관련 신호라 수익 욕심으로 지워지지 않는다는 원칙은 유지)."""
     base = PROFILE_RULES.get(risk_tolerance, PROFILE_RULES["medium"])
     prefer = list(base["prefer"])
+    avoid = list(base["avoid"])
     if target_return_pct is not None:
-        bucket = return_target_bucket(target_return_pct)
-        for key in PROFILE_RULES.get(bucket, {}).get("prefer", []):
+        bucket_rules = PROFILE_RULES.get(return_target_bucket(target_return_pct), {})
+        for key in bucket_rules.get("prefer", []):
             if key not in prefer:
                 prefer.append(key)
-    rules = {"prefer": prefer, "avoid": base["avoid"]}
+        for key in bucket_rules.get("avoid", []):
+            if key not in avoid:
+                avoid.append(key)
+    rules = {"prefer": prefer, "avoid": avoid}
     picked: list[FactorStat] = []
     reasons: list[str] = []
 

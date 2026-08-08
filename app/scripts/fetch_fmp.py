@@ -11,7 +11,7 @@
 기간이 훨씬 길어진 만큼(최대 ~20년) factor_lab의 다중 horizon IC(1개월/12개월/36개월/60개월)가
 겹치지 않는 관측치를 충분히 확보한다 — 5년 데이터로는 36·60개월 horizon 자체가 불가능했다.
 
-종목당 4콜(price, ratios, key-metrics, financial-growth) × 25종목 = 100콜.
+종목당 4콜(price, ratios, key-metrics, financial-growth) × 165종목 ≈ 660콜.
 """
 import sys
 import time
@@ -27,15 +27,31 @@ OUT = Path(__file__).resolve().parent.parent / "data"
 PRICE_FROM = "2005-01-01"  # 프리미엄으로 from/to가 열려서 최대한 과거까지 요청 (없는 종목은 상장일부터 옴)
 FIN_LIMIT = 25  # 연간 재무제표 최대 25개 회계연도
 
-# 섹터 다양성 확보 (가치/퀄리티/성장 팩터가 갈리도록) — 무료 스크리너 콜 없이 정적 목록 사용
+# 유니버스 — 2026-08-05, FMP 프리미엄 company-screener로 생성 후 고정.
+# 예전엔 무료 티어라 스크리너를 못 써서 AAPL/MSFT/JPM 같은 유명 대형주 40개를 손으로 골랐는데,
+# 이러면 "새 종목 발굴"이라는 앱 목적과 맞지 않게 다 아는 이름만 나온다는 피드백을 받아 교체했다.
+# 시가총액 20억~10조 달러(중형~초대형)를 3개 구간으로 나누고, 구간×섹터마다 최대 5개씩
+# 무작위로 뽑아 특정 구간/섹터에 쏠리지 않게 했다(전체 스크리닝 결과는 app/scripts/README나
+# 커밋 로그에 재현 스크립트 없음 — 필요하면 이 코멘트의 로직을 다시 실행해 재생성 가능).
+# 재현성을 위해 매 실행마다 스크리너를 다시 부르지 않고 결과를 여기 고정해 둔다.
 UNIVERSE = [
-    "AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA", "AVGO", "ORCL", "CRM",
-    "JPM", "BAC", "WFC", "GS", "V", "MA", "AXP", "BRK-B",
-    "JNJ", "PFE", "UNH", "ABBV", "MRK", "LLY",
-    "PG", "KO", "PEP", "WMT", "COST", "MCD", "HD",
-    "XOM", "CVX",
-    "CAT", "BA", "HON", "UPS",
-    "DIS", "NFLX", "CMCSA",
+    "AA", "AEP", "AIT", "AM", "AMP", "AMTM", "AMZN", "APD", "ARCB", "ATEX",
+    "AU", "AUB", "AXTA", "BA", "BALL", "BCC", "BDC", "BKNG", "BMY", "BROS",
+    "BUSE", "BXP", "CAH", "CAR", "CF", "CHD", "CHTR", "CIEN", "CL", "CNP",
+    "CNXN", "COCO", "COF", "COHR", "COKE", "COMP", "CTVA", "CVX", "CWT", "DASH",
+    "DELL", "DLR", "DPZ", "DTE", "DVA", "EL", "EOG", "EQH", "EQIX", "EQT",
+    "ETR", "EXE", "EXPD", "FCPT", "FCX", "FERG", "FLEX", "FOX", "FOXA", "GEV",
+    "GILD", "GIS", "GLPI", "GOOGL", "GPOR", "H", "HCC", "HPQ", "HTO", "HUT",
+    "HYMC", "IAC", "IDXX", "ILMN", "IQV", "IRON", "ITW", "JKHY", "KDP", "KIM",
+    "KMI", "KO", "KRMN", "KTB", "LAMR", "LAUR", "LB", "LITE", "LLY", "LPX",
+    "LYV", "MANE", "MAR", "MC", "MCD", "MCK", "MDB", "META", "MIRM", "MLI",
+    "MORN", "MS", "MTRN", "MZTI", "NEE", "NEM", "NRG", "NTSK", "O", "OGE",
+    "OLLI", "ORA", "OSCR", "PATK", "PCAR", "PEP", "PII", "PLD", "PNC", "POR",
+    "QLYS", "QS", "QTWO", "RDDT", "RITM", "RKLB", "RKT", "RLAY", "RPM", "RS",
+    "SBAC", "SBRA", "SCCO", "SKY", "SNAP", "SNDK", "SPHR", "SRE", "STT", "SUNC",
+    "TALO", "TFC", "TGT", "TMUS", "TRMB", "TSCO", "TSLA", "TTC", "UE", "UNFI",
+    "UNIT", "UPS", "VG", "VNOM", "VSNT", "WBD", "WELL", "WM", "WMB", "WMT",
+    "WST", "WTRG", "XEL", "XOM", "ZION",
 ]
 
 RATIO_FIELDS = {

@@ -3,7 +3,7 @@
 
 resource "aws_secretsmanager_secret" "api_keys" {
   name        = "${var.project_name}/api-keys"
-  description = "FMP/FRED/Anthropic API 키 — api ECS 태스크가 실행 시점에 주입받는다"
+  description = "FMP/FRED/Anthropic/OpenAI/Gemini API 키 — api ECS 태스크가 실행 시점에 주입받는다"
 }
 
 resource "aws_secretsmanager_secret_version" "api_keys" {
@@ -12,6 +12,8 @@ resource "aws_secretsmanager_secret_version" "api_keys" {
     FMP_API_KEY       = var.fmp_api_key
     FRED_API_KEY      = var.fred_api_key
     ANTHROPIC_API_KEY = var.anthropic_api_key
+    OPENAI_API_KEY    = var.openai_api_key
+    GEMINI_API_KEY    = var.gemini_api_key
     DATABASE_URL      = local.database_url
     JWT_SECRET        = var.jwt_secret
   })

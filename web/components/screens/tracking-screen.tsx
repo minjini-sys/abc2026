@@ -5,10 +5,28 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PortfolioDonut } from "@/components/ui/portfolio-donut";
+import { DcaChart } from "@/components/ui/dca-chart";
 import { TradingViewMiniWidget } from "@/components/ui/tradingview-widget";
 import { LoadingState } from "@/components/states/loading-state";
 import { ErrorState } from "@/components/states/error-state";
-import type { TrackingStatus } from "@/lib/types";
+import type { DcaPoint, TrackingStatus } from "@/lib/types";
+
+/** 서버가 주는 return_curve(날짜별 % 등락률)를 "원금 vs 평가액" 선그래프용 데이터로 바꾼다.
+ * 백테스트 dca_curve와 같은 근사식(월별 정밀 복리 아님)을 그대로 써서 두 화면의 숫자가
+ * 같은 방식으로 계산됐다는 걸 맞춘다 — refresh_tracking()의 elapsed_months 계산과 동일. */
+function buildTrackingDcaCurve(status: TrackingStatus): DcaPoint[] {
+  const started = new Date(status.started_at).getTime();
+  const real = status.return_curve.map((p) => {
+    const days = Math.max(0, Math.round((new Date(p.date).getTime() - started) / 86_400_000));
+    const months = Math.max(1, Math.floor(days / 30) + 1);
+    const contributed = status.monthly_krw * months;
+    return { date: p.date, contributed, value: Math.round(contributed * (1 + p.value / 100)) };
+  });
+  // 시작일 자체는 정의상 등락률 0%(방금 그 가격에 샀으니까)라, 실제 곡선 앞에 이 점을 붙여둔다 —
+  // 그래야 추적 1일차처럼 return_curve가 점 하나뿐이어도 "출발점 → 오늘"이 선으로 이어져 보인다.
+  const day0 = { date: status.started_at, contributed: status.monthly_krw, value: status.monthly_krw };
+  return [day0, ...real];
+}
 
 export function TrackingScreen({
   status,
@@ -43,8 +61,11 @@ export function TrackingScreen({
         <GlassCard>
           <StatusBadge tone="best">모의 추적 중</StatusBadge>
           <h3 className="mt-3 text-xl font-bold text-[var(--foreground)]">{status.nickname}</h3>
-          <p className="mb-4 text-xs text-[var(--subtle-foreground)]">
+          <p className="mb-1 text-xs text-[var(--subtle-foreground)]">
             {status.started_at}부터 {status.elapsed_days}일째 · 실제 매수는 하지 않았습니다
+          </p>
+          <p className="mb-4 text-xs text-[var(--subtle-foreground)]">
+            방금 본 백테스트와 <b>같은 규칙</b>을 오늘부터 실제 시세로 계속 검증하는 중이에요.
           </p>
 
           <div className="mb-6 flex gap-6">
@@ -64,6 +85,19 @@ export function TrackingScreen({
               <p className="text-xs text-[var(--subtle-foreground)]">평가액(근사)</p>
             </div>
           </div>
+
+          {status.return_curve.length > 0 && (
+            <div className="mb-6">
+              <DcaChart
+                data={buildTrackingDcaCurve(status)}
+                xTickFormatter={(d) => d.slice(5, 10)}
+              />
+              <div className="mt-1 flex items-center gap-4 text-xs text-[var(--muted-foreground)]">
+                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[var(--primary)]" />평가액</span>
+                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[var(--subtle-foreground)]" />납입 원금</span>
+              </div>
+            </div>
+          )}
 
           {holdingEntries.length > 0 && (
             <PortfolioDonut

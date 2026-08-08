@@ -7,6 +7,7 @@ import { GradientButton } from "@/components/ui/gradient-button";
 import { MetricStat } from "@/components/ui/metric-stat";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/motion/reveal";
+import { cn } from "@/lib/utils";
 import type { BacktestResponse, Hypothesis } from "@/lib/types";
 
 export function BacktestScreen({
@@ -82,31 +83,28 @@ export function BacktestScreen({
 
       {result.holdings_last.length > 0 && (
         <Reveal delay={0.15}>
-          <p className="mt-8 mb-1 font-mono text-xs font-medium tracking-wide text-[var(--muted-foreground)]">
-            📊 이 규칙이 마지막 시점에 골랐던 종목
-          </p>
-          <p className="mb-4 text-xs text-[var(--subtle-foreground)]">
-            실시간 시세는 &ldquo;실시간으로 추적하기&rdquo;를 누르면 볼 수 있어요
-          </p>
-          <div className="flex flex-col gap-2">
-            {result.holdings_last.slice(0, 8).map((h) => (
-              <div
-                key={h.symbol}
-                className="flex items-center justify-between rounded-[var(--radius-token-sm)] bg-[var(--surface-elevated)] px-3 py-2 text-sm"
-              >
-                <span className="font-medium text-[var(--foreground)]">{h.symbol}</span>
-                <span className="text-[var(--subtle-foreground)]">
-                  {h.weight_pct.toFixed(1)}%
-                  {h.shares != null && ` · ${h.shares.toFixed(4)}주`}
-                  {h.price_krw != null && ` · 주당 약 ${Math.round(h.price_krw).toLocaleString()}원`}
-                </span>
-              </div>
-            ))}
-          </div>
+          <GlassCard className="mt-4">
+            <p className="mb-1 text-sm font-semibold text-[var(--foreground)]">
+              📊 이 규칙대로면 지금 {result.holdings_last.length}개 종목을 보유하게 돼요
+            </p>
+            <p className="text-xs text-[var(--subtle-foreground)]">
+              백테스트 시점 스냅샷은 시간이 지나면 달라질 수 있어서 여기선 개수만 보여드려요.
+              실제 종목명·비중·실시간 시세는 &ldquo;실시간으로 추적하기&rdquo;를 눌러 모의 추적을
+              시작하면 확인할 수 있어요.
+            </p>
+          </GlassCard>
         </Reveal>
       )}
 
-      <div className="mt-10 flex flex-col gap-3">
+      {canTrack && (
+        <p className="mt-10 text-xs leading-relaxed text-[var(--subtle-foreground)]">
+          👆 지금까지는 과거 데이터로 &ldquo;이 규칙대로 샀다면 어땠을지&rdquo;를 계산한 백테스트예요.
+          아래를 누르면 <b>같은 규칙</b>으로 오늘부터 실제 시세를 매일 반영해 &ldquo;지금 샀다면 지금
+          얼마인지&rdquo;를 보여주는 모의 추적으로 이어져요 — 실제 매수 추천이 아니라, 백테스트를
+          지나간 과거가 아닌 현재 시점에도 계속 검증해보는 거예요.
+        </p>
+      )}
+      <div className={cn("flex flex-col gap-3", canTrack ? "mt-4" : "mt-10")}>
         {canTrack && (
           <GradientButton size="lg" onClick={onTrack}>
             이 알고리즘 실시간으로 추적하기 (모의)
