@@ -3,9 +3,14 @@
 이 디렉터리는 `web/`(Next.js)와 `api/`(FastAPI, `app/core/*.py` 그대로 재사용)를 AWS에
 ECS Fargate + ALB + Route53 + ACM으로 배포하는 Terraform 코드다.
 
-**아직 `terraform apply`를 실행한 적 없다.** 실제 계정 자격증명이 없으면 애초에 적용이
-불가능하고, 적용하면 곧바로 AWS 요금이 청구되기 시작하기 때문에(NAT Gateway, ALB, Fargate,
-EFS는 전부 시간당 과금) 직접 검토 후 실행하는 걸 권장한다.
+## 배포 상태
+
+`terraform apply`를 통해 AWS 인프라를 프로비저닝하고, 웹·API 컨테이너를 ECS Fargate에
+배포하여 엔드투엔드 시연까지 완료했다. 배포 과정에서 네트워크 라우팅, 보안그룹, 데이터베이스
+연결, EFS 영속 스토리지, Secrets Manager의 시크릿 주입과 서비스 간 연동을 확인했다.
+
+NAT Gateway, ALB, Fargate, RDS, EFS 등은 지속적으로 비용이 발생하므로 시연 이후에는 필요에 따라
+리소스를 중지하거나 `terraform destroy`로 제거한다. 아래 절차는 환경을 다시 배포할 때 사용한다.
 
 ## 구성
 
@@ -40,8 +45,8 @@ infra/
 
 - **(A) Route53으로 직접 구매** — `terraform.tfvars`에서 `manage_domain_registration = true`로
   바꾸고 `registrant_contact`에 실제 본인 정보를 채운다. `apply`하는 즉시 도메인 구매가
-  실행되고 AWS 계정에 청구된다 — 이건 나(Claude)는 절대 대신 실행하지 않는다, 반드시 본인이
-  `terraform apply`를 직접 돌려야 한다.
+  실행되고 AWS 계정에 청구된다. 연락처와 결제 정보를 확인한 뒤 프로젝트 소유자가 직접
+  `terraform apply`를 실행해야 한다.
 - **(B) 다른 등록기관(가비아, Namecheap 등)에서 이미 구매/구매 예정** — `manage_domain_registration`
   기본값 `false`를 유지한다. `apply` 후 나오는 `name_servers` output 4개를 그 등록기관 콘솔의
   네임서버란에 입력하면 이 인프라로 연결된다 (전파에 몇 시간 걸릴 수 있음).
@@ -53,11 +58,11 @@ cp terraform.tfvars.example terraform.tfvars
 # terraform.tfvars를 열어 도메인, FMP/FRED/ANTHROPIC 키를 채운다 (이 파일은 git에 안 올라감)
 ```
 
-### 4. 검토 후 적용 — **직접 실행할 것**
+### 4. Terraform 검토 및 적용
 ```bash
 terraform init
 terraform plan    # 뭐가 만들어지는지 꼭 읽어보고
-terraform apply   # 여기서부터 실제 과금 시작
+terraform apply   # 승인 후 실제 리소스 생성 및 과금 시작
 ```
 
 ### 5. 이미지 빌드 & 배포
