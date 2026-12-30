@@ -1,0 +1,53 @@
+# 서버 한 대에서 web, api, 프록시를 함께 띄운다.
+# 사용: docker compose up -d --build   (이 폴더에서)
+# 필요한 값은 .env 파일로 준다 (.env.example 참고).
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    mem_limit: 128m
+    depends_on:
+      - web
+      - api
+
+  web:
+    image: aiquant-web:latest
+    build:
+      context: ../web
+      args:
+        # 빈 값이면 브라우저가 같은 주소의 /api/... 로 요청한다. Caddy가 api로 넘긴다.
+        NEXT_PUBLIC_API_BASE: ""
+    restart: unless-stopped
+    mem_limit: 512m
+
+  api:
+    image: aiquant-api:latest
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    mem_limit: 1100m
+    environment:
+      DATABASE_URL: sqlite:////srv/state/app.db
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET 값을 .env에 넣어야 합니다}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      FMP_API_KEY: ${FMP_API_KEY:-}
+      FRED_API_KEY: ${FRED_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      # 계정 DB(SQLite)와 추적 기록(JSON). 이 폴더만 백업하면 된다.
+      - ${STATE_DIR:-./state}/db:/srv/state
+      - ${STATE_DIR:-./state}/live_tracking:/srv/app/data/live_tracking
+
+volumes:
+  caddy_data:

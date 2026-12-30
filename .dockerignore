@@ -10,3 +10,7 @@ app/data/live_tracking
 infra
 paper
 .claude
+
+# 로컬 개발용 계정 DB와 비밀 값은 이미지에 넣지 않는다
+app/data/app.db
+infra-lite
