@@ -1,0 +1,18 @@
+# 로컬 실험용 덮어쓰기: 서버(vCPU 2개)를 흉내 내려고 세 컨테이너를 CPU 코어 2개에 묶는다.
+# 사용: docker compose -f compose.yml -f compose.local.yml up -d --build
+services:
+  caddy:
+    cpuset: "0,1"
+    ports: !override
+      - "8080:80"
+  web:
+    cpuset: "0,1"
+  api:
+    cpuset: "0,1"
+    volumes: !override
+      # Windows 폴더를 그대로 연결하면 파일 잠금이 느려 SQLite 측정이 왜곡된다. Docker 볼륨을 쓴다.
+      - state_db:/srv/state
+      - state_tracking:/srv/app/data/live_tracking
+volumes:
+  state_db:
+  state_tracking:
