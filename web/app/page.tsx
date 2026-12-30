@@ -1,14 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { HeroSection } from "@/components/hero/hero-section";
 import { IntroStory } from "@/components/intro/intro-story";
 import { InterviewScreen } from "@/components/screens/interview-screen";
-import { HypothesisCardsScreen } from "@/components/screens/hypothesis-cards-screen";
-import { BacktestScreen } from "@/components/screens/backtest-screen";
-import { TrackingScreen } from "@/components/screens/tracking-screen";
-import { DashboardScreen } from "@/components/screens/dashboard-screen";
-import { AuthScreen } from "@/components/auth/auth-screen";
 import { AppHeader } from "@/components/layout/app-header";
 import { LoadingState } from "@/components/states/loading-state";
 import { ErrorState } from "@/components/states/error-state";
@@ -16,6 +12,34 @@ import { StepTransition } from "@/components/motion/page-transition";
 import { api } from "@/lib/api";
 import { clearToken, getToken } from "@/lib/auth";
 import type { BacktestResponse, Hypothesis, InterviewQuestion, Profile, TrackingStatus, User } from "@/lib/types";
+
+// 첫 화면(소개·인터뷰)에 필요 없는 화면은 따로 떼어, 그 단계에 들어갈 때 내려받는다.
+// 차트 라이브러리(recharts)가 들어 있는 백테스트·추적·대시보드가 첫 화면 JS의 대부분을 차지했다.
+const screenLoading = () => (
+  <section className="mx-auto min-h-[100svh] max-w-xl px-6 py-12">
+    <LoadingState label="화면을 불러오는 중..." />
+  </section>
+);
+const HypothesisCardsScreen = dynamic(
+  () => import("@/components/screens/hypothesis-cards-screen").then((m) => m.HypothesisCardsScreen),
+  { loading: screenLoading },
+);
+const BacktestScreen = dynamic(
+  () => import("@/components/screens/backtest-screen").then((m) => m.BacktestScreen),
+  { loading: screenLoading },
+);
+const TrackingScreen = dynamic(
+  () => import("@/components/screens/tracking-screen").then((m) => m.TrackingScreen),
+  { loading: screenLoading },
+);
+const DashboardScreen = dynamic(
+  () => import("@/components/screens/dashboard-screen").then((m) => m.DashboardScreen),
+  { loading: screenLoading },
+);
+const AuthScreen = dynamic(
+  () => import("@/components/auth/auth-screen").then((m) => m.AuthScreen),
+  { loading: screenLoading },
+);
 
 type Step =
   | "intro"
