@@ -3,9 +3,14 @@
 이 디렉터리는 `web/`(Next.js)와 `api/`(FastAPI, `app/core/*.py` 그대로 재사용)를 AWS에
 ECS Fargate + ALB + Route53 + ACM으로 배포하는 Terraform 코드다.
 
-**아직 `terraform apply`를 실행한 적 없다.** 실제 계정 자격증명이 없으면 애초에 적용이
-불가능하고, 적용하면 곧바로 AWS 요금이 청구되기 시작하기 때문에(NAT Gateway, ALB, Fargate,
-EFS는 전부 시간당 과금) 직접 검토 후 실행하는 걸 권장한다.
+## 배포 상태
+
+`terraform apply`를 통해 AWS 인프라를 프로비저닝하고, 웹·API 컨테이너를 ECS Fargate에
+배포하여 엔드투엔드 시연까지 완료했다. 배포 과정에서 네트워크 라우팅, 보안그룹, 데이터베이스
+연결, EFS 영속 스토리지, Secrets Manager의 시크릿 주입과 서비스 간 연동을 확인했다.
+
+NAT Gateway, ALB, Fargate, RDS, EFS 등은 지속적으로 비용이 발생하므로 시연 이후에는 필요에 따라
+리소스를 중지하거나 `terraform destroy`로 제거한다. 아래 절차는 환경을 다시 배포할 때 사용한다.
 
 ## 구성
 
