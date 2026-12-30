@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -35,11 +35,19 @@ const STEPS = [
 
 const AUTO_ADVANCE_MS = 4200;
 
+// JS가 브라우저에서 실행되기 시작했는지 알려준다. 서버가 만든 HTML에서는 false, 실행된 뒤에는 true.
+// 느린 회선에서는 HTML이 먼저 보이고 JS는 몇 초 뒤에 도착하므로, 그동안 버튼을 "준비 중"으로 표시하는 데 쓴다.
+const noopSubscribe = () => () => {};
+function useHydrated() {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
+}
+
 export function IntroStory({ onFinish }: { onFinish: () => void }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const cardRef = useRef<HTMLDivElement>(null);
+  const hydrated = useHydrated();
   const isLast = index === STEPS.length - 1;
 
   useEffect(() => {
@@ -101,7 +109,9 @@ export function IntroStory({ onFinish }: { onFinish: () => void }) {
               transition: "transform 0.25s ease-out",
             }}
           >
-            <AnimatePresence mode="wait">
+            {/* initial={false}: 첫 카드는 등장 애니메이션 없이 서버 HTML에서부터 보이는 상태로 내려간다.
+                JS가 늦거나 실패해도 내용이 투명한 채로 남지 않게 하기 위함. 넘기는 카드부터는 애니메이션이 적용된다. */}
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={index}
                 initial={{ opacity: 0, rotateY: 28, x: 40 }}
@@ -138,6 +148,7 @@ export function IntroStory({ onFinish }: { onFinish: () => void }) {
           <button
             key={i}
             aria-label={`${i + 1}번째 소개로 이동`}
+            disabled={!hydrated}
             onClick={() => {
               setIndex(i);
               setPaused(true);
@@ -164,9 +175,11 @@ export function IntroStory({ onFinish }: { onFinish: () => void }) {
               setIndex((i) => i + 1);
               setPaused(true);
             }}
-            className="text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+            disabled={!hydrated}
+            aria-busy={!hydrated}
+            className="text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:cursor-wait disabled:opacity-60"
           >
-            다음
+            {hydrated ? "다음" : "불러오는 중…"}
           </button>
         )}
       </div>
