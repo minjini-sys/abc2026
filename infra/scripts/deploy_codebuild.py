@@ -36,8 +36,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-EXCLUDE_DIRS = {".git", ".venv", "node_modules", ".terraform", "__pycache__", ".next", "paper", ".claude"}
-EXCLUDE_FILES = {".env"}
+EXCLUDE_DIRS = {".git", ".venv", "node_modules", ".terraform", "__pycache__", ".next", "_보관", ".claude"}
+EXCLUDE_FILES = {".env", "로그.md"}
 
 DEFAULT_PROJECT_NAME = "aiquantmaker-deploy"
 DEFAULT_SOURCE_BUCKET = "aiquantmaker-build-src-20260804005423647500000001"

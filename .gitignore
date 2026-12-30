@@ -8,7 +8,10 @@ app/data/live_tracking/
 app/data/app.db
 
 .idea/
-paper/
+
+# 지금 쓰지 않는 것(로컬 보관)과 개인 작업 기록은 올리지 않는다.
+_보관/
+로그.md
 
 # .claude/ 전체는 Claude Code 개발 편의용(코딩 어시스턴트 스킬 + 프리뷰 서버 설정)이라
 # 저장소에 올리지 않는다. 앱의 LLM이 실제로 쓰는 프롬프트는 app/prompts/ 아래에 있고,
